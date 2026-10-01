@@ -1,0 +1,24 @@
+{
+  "key": "baby",
+  "name": "Baby",
+  "type": "Humanoid",
+  "rarity": "legendary",
+  "description": "Mighty power in a tiny package.",
+  "traits": {
+    "likes": [
+      "Walks in the cabbage patch",
+      "Throwing a book on the fire",
+      "Milkies",
+      "Playing with trucks",
+      "Being loud",
+      "Shiny things",
+      "Overhearing secrets"
+    ]
+  },
+  "animations": {
+    "idle": {
+      "src": "assets/idle.webp",
+      "source": "https://wow.zamimg.com/modelviewer/live/webthumbs/npc/114/21362.webp (model 21362 thumbnail)"
+    }
+  }
+}

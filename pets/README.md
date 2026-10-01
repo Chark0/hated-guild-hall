@@ -1,0 +1,90 @@
+# Pets
+
+Everything for the pet companion lives here: one folder per egg, one folder per monster, and the shared helpers.
+To add an egg, use the `new-pet-egg` skill (`.claude/skills/new-pet-egg/SKILL.md`). It walks through every step below.
+
+```
+pets/
+  README.md              this file: layout and field reference
+  traits.json            shared personalities (weighted, chances total 100) and likes
+  hatch-actions.json     site actions an egg can ask for, with their player-facing wording
+  xp.json                XP per minigame win and loss, the same for every egg
+  preview.html           browser preview of one egg: ?egg=<egg-key>
+  helpers/
+    generate-pet.js      seeded random, monster roll, trait generation, levels (no DOM)
+    sprite.js            draws an animation entry (image, GIF or sprite strip)
+    validate-egg.mjs     checks an egg and its monsters, and writes its shop SQL
+    make-shop-art.py     builds an egg's Shop card banner from its idle art (needs Pillow)
+    make-art-variant.py  recolors existing art (hue, saturation, tint) so reused art looks new
+  tests/                 node --test suite: every egg in eggs/ must pass, no unused monsters
+  eggs/<egg-key>/
+    egg.json
+    assets/              egg art, plus shop.webp (the Shop card banner)
+    shop_item.sql        generated, never edited by hand
+  monsters/<monster-key>/
+    monster.json
+    assets/              monster art
+```
+
+Monsters live outside the egg folders so one monster can appear in several eggs.
+
+## How a pet comes to be
+
+1. A member buys the egg in the Shop. That is an ordinary `shop_items` row with `category = 'pet_egg'`.
+2. The egg sits in the overlay until the member has done `hatch.distinct_actions` of the listed actions.
+3. The member clicks to hatch it. `hatch_pet` rolls the monster from the egg's `contents`, then stores `monster_key` and a random `seed` on the pet.
+4. The client works out the cosmetic traits from `seed` with `generatePet`, and the level from total XP with `levelForXp`.
+
+Because `monster_key` is stored, changing an egg's chances only affects future hatches.
+The traits are recomputed from the seed, so editing `traits.json` changes existing pets. Only append to those lists, or bump `GEN_VERSION`.
+
+## egg.json
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `key` | yes | Same as the folder name, lowercase-with-dashes. |
+| `name` | yes | Shown in the Shop and the overlay. |
+| `description` | yes | One or two sentences for the Shop card. |
+| `price` | yes | Cost in guild gold. |
+| `shop_image` | yes | Shop card banner, about 3:1 (480×160 is ideal). Made by `helpers/make-shop-art.py`. |
+| `animations.idle` | yes | The egg sitting in the overlay. |
+| `animations.ready` | no | Plays once the hatch conditions are met (wobble). |
+| `animations.hatch` | no | Plays once when the egg is clicked open. |
+| `hatch.actions` | yes | Keys from `hatch-actions.json` that count toward hatching. |
+| `hatch.distinct_actions` | yes | How many different listed actions are needed. |
+| `contents` | yes | `[{ "monster": "<monster-key>", "chance": 70 }, …]`. Chances are percentages and must total 100. |
+| `xp_curve` | yes | XP needed for each level-up, in order. Six entries means the hidden cap is level 7. |
+
+## monster.json
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `key` | yes | Same as the folder name. |
+| `name` | yes | Default pet name. Owners can rename their pet. |
+| `type` | yes | Family shown on the pet, for example Dragonkin. |
+| `rarity` | yes | `common`, `uncommon`, `rare`, `epic` or `legendary`. |
+| `description` | yes | One line of flavor text. |
+| `animations.idle` | yes | The pet's default loop. |
+| `animations.<state>` | no | Other states, for example `happy`, `sleep` or `levelup`. |
+| `traits.personality`, `traits.likes` | no | Replace the shared lists in `traits.json` for this monster only. Same format: `personality` is `[{ "name": "Brave", "chance": 6 }, …]` totalling 100, `likes` is a plain list of at least 4; each pet gets 2 or 3 likes and 1 dislike from it. |
+
+## Animations
+
+Each animation entry is `{ "src": "assets/idle.png", "frames": 4, "fps": 6, "frame_width": 64, "frame_height": 64 }`.
+
+- **Single image or GIF:** leave out `frames` (or set it to 1). A GIF plays its own animation.
+- **Sprite strip:** one PNG with all frames side by side, left to right, each `frame_width` × `frame_height` pixels. Set `frames` and `fps`.
+- Transparent backgrounds, square frames, 64 or 128 px per frame. Keep each file under 500 KB, since the overlay is on every page.
+- File names describe the state: `idle.png`, `ready.png`, `hatch.png`, `happy.png`. WebP is preferred for stills; it's much smaller.
+- Optional `"source"` on an entry records where the art came from, such as a Wowhead page.
+- `src` may point into another egg's or monster's folder (`../curious-egg/assets/idle.webp`) to reuse art without copying it. The tests fail if that file goes away.
+
+## Checking an egg
+
+```
+node --test "pets/tests/*.test.mjs"                   # every egg and monster fully built, plus helper tests
+node pets/helpers/validate-egg.mjs <egg-key>          # check one egg's files and print the roll odds
+node pets/helpers/validate-egg.mjs <egg-key> --sql    # also write eggs/<egg-key>/shop_item.sql
+python -m http.server 8080                            # from the repo root, then open
+                                                      # http://localhost:8080/pets/preview.html?egg=<egg-key>
+```

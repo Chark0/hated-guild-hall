@@ -1,0 +1,44 @@
+// Every egg in pets/eggs, and every monster it can hatch, must be fully built out:
+// valid JSON, real asset files, chances that total 100, and a shop SQL file that matches egg.json.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PETS, validateEgg, rollOdds, shopSql } from '../helpers/validate-egg.mjs';
+
+const folders = dir => existsSync(join(PETS, dir))
+  ? readdirSync(join(PETS, dir), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)
+  : [];
+const eggKeys = folders('eggs');
+const monsterKeys = folders('monsters');
+
+for (const key of eggKeys) {
+  test(`egg "${key}"`, async t => {
+    const { egg, errors } = validateEgg(key);
+
+    await t.test('passes the validator', () => {
+      assert.deepEqual(errors, [], `Run: node pets/helpers/validate-egg.mjs ${key}`);
+    });
+    if (errors.length) return;
+
+    await t.test('rolls each monster at its set chance (within 1 point over 10,000 rolls)', () => {
+      const odds = rollOdds(egg);
+      for (const c of egg.contents) {
+        assert.ok(Math.abs(odds[c.monster] - c.chance) <= 1, `${c.monster}: set ${c.chance}%, rolled ${odds[c.monster].toFixed(1)}%`);
+      }
+    });
+
+    await t.test('has an up-to-date shop_item.sql', () => {
+      const file = join(PETS, 'eggs', key, 'shop_item.sql');
+      const fix = `Run: node pets/helpers/validate-egg.mjs ${key} --sql`;
+      assert.ok(existsSync(file), `shop_item.sql is missing. ${fix}`);
+      assert.equal(readFileSync(file, 'utf8'), shopSql(egg), `shop_item.sql doesn't match egg.json. ${fix}`);
+    });
+  });
+}
+
+test('every monster folder is hatched by at least one egg', () => {
+  const used = new Set(eggKeys.flatMap(key => validateEgg(key).egg?.contents?.map(c => c.monster) || []));
+  const orphans = monsterKeys.filter(m => !used.has(m));
+  assert.deepEqual(orphans, [], 'Add these monsters to an egg\'s "contents", or delete their folders');
+});

@@ -32,7 +32,9 @@ for (const key of eggKeys) {
       const file = join(PETS, 'eggs', key, 'shop_item.sql');
       const fix = `Run: node pets/helpers/validate-egg.mjs ${key} --sql`;
       assert.ok(existsSync(file), `shop_item.sql is missing. ${fix}`);
-      assert.equal(readFileSync(file, 'utf8'), shopSql(egg), `shop_item.sql doesn't match egg.json. ${fix}`);
+      // Compare without line endings: Git may check the file out with CRLF on Windows.
+      const lines = text => text.replace(/\r\n/g, '\n');
+      assert.equal(lines(readFileSync(file, 'utf8')), lines(shopSql(egg)), `shop_item.sql doesn't match egg.json. ${fix}`);
     });
   });
 }

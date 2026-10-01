@@ -39,6 +39,11 @@ for (const key of eggKeys) {
   });
 }
 
+test('eggs/index.json lists every egg folder, and nothing else', () => {
+  const listed = JSON.parse(readFileSync(join(PETS, 'eggs', 'index.json'), 'utf8'));
+  assert.deepEqual([...listed].sort(), [...eggKeys].sort(), 'Add the egg key to pets/eggs/index.json (the sandbox reads it)');
+});
+
 test('every monster folder is hatched by at least one egg', () => {
   const used = new Set(eggKeys.flatMap(key => validateEgg(key).egg?.contents?.map(c => c.monster) || []));
   const orphans = monsterKeys.filter(m => !used.has(m));

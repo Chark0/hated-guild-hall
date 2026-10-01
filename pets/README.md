@@ -10,13 +10,17 @@ pets/
   hatch-actions.json     site actions an egg can ask for, with their player-facing wording
   xp.json                XP per minigame win and loss, the same for every egg
   preview.html           browser preview of one egg: ?egg=<egg-key>
+  sandbox.html           mock-mode stand-in for the site: buy, check off, hatch, minigame XP, Stable
   helpers/
     generate-pet.js      seeded random, monster roll, trait generation, levels (no DOM)
     sprite.js            draws an animation entry (image, GIF or sprite strip)
+    egg-fx.js            site-standard egg animations: check-off wobble, ready loop, hatch
+    pet-api-mock.js      in-browser stand-in for the pet RPCs; the spec for the real ones
     validate-egg.mjs     checks an egg and its monsters, and writes its shop SQL
     make-shop-art.py     builds an egg's Shop card banner from its idle art (needs Pillow)
     make-art-variant.py  recolors existing art (hue, saturation, tint) so reused art looks new
   tests/                 node --test suite: every egg in eggs/ must pass, no unused monsters
+  eggs/index.json        every egg key, in Shop order (the sandbox reads it)
   eggs/<egg-key>/
     egg.json
     assets/              egg art, plus shop.webp (the Shop card banner)
@@ -78,6 +82,20 @@ Each animation entry is `{ "src": "assets/idle.png", "frames": 4, "fps": 6, "fra
 - File names describe the state: `idle.png`, `ready.png`, `hatch.png`, `happy.png`. WebP is preferred for stills; it's much smaller.
 - Optional `"source"` on an entry records where the art came from, such as a Wowhead page.
 - `src` may point into another egg's or monster's folder (`../curious-egg/assets/idle.webp`) to reuse art without copying it. The tests fail if that file goes away.
+
+## Mock mode
+
+The real backend (the `pets` and `site_actions` tables, and RPCs such as `hatch_pet`) doesn't exist yet, and the live site uses the production database.
+Until then, `pets/sandbox.html` runs the whole pet flow against `helpers/pet-api-mock.js`, saving state in your browser only:
+
+```
+python -m http.server 8080        # from the repo root
+# open http://localhost:8080/pets/sandbox.html
+```
+
+Visit tabs, RSVP, click a sparkle or open the Shop to tick off hatch actions. Win or lose minigames to give XP to the active pet.
+The Sandbox controls panel has extra gold, "Do every action", slow motion for tuning animations, sound, overlay size and a reset.
+Each method in the mock applies the rules its real RPC must enforce, and `tests/pet-api-mock.test.mjs` pins those rules down.
 
 ## Checking an egg
 

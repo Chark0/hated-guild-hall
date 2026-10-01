@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet Sandbox</title>
+<style>
+  :root{
+    --bg-primary:#3a2e1d; --bg-secondary:#2f2515; --bg-tertiary:#241b10; --bg-card:#493a24; --bg-input:#261c11;
+    --divider:rgba(207,154,68,0.14); --divider-strong:rgba(207,154,68,0.28);
+    --text:#ece0c8; --muted:#a4926c; --faint:#6b5e46; --gold:#cf9a44; --gold-light:#f0dfb4; --green:#7fa363; --red:#b0524f;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg-tertiary); color:var(--text); font:15px/1.5 system-ui, sans-serif; min-height:100vh; }
+  button{ font:inherit; cursor:pointer; }
+  .btn{ background:var(--gold); color:#1a1408; border:0; border-radius:3px; padding:7px 12px; font-weight:700; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .btn.secondary{ background:transparent; color:var(--gold-light); border:1px solid var(--divider-strong); }
+  .muted{ color:var(--muted); }
+  .mock-banner{ background:#5a2f12; color:#ffd9a8; text-align:center; font-size:13px; padding:4px 16px; }
+
+  nav{ background:var(--bg-secondary); border-bottom:1px solid var(--divider-strong); padding:10px 16px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  nav .title{ font-weight:800; color:var(--gold-light); margin-right:10px; }
+  nav .tab{ background:transparent; border:1px solid transparent; color:var(--muted); border-radius:3px; padding:5px 10px; }
+  nav .tab.on{ color:var(--gold-light); border-color:var(--divider-strong); background:rgba(207,154,68,0.08); }
+  nav .tab.stable{ color:var(--gold-light); }
+  .gold{ margin-left:auto; font-size:13px; font-weight:700; color:var(--gold-light); border:1px solid rgba(207,154,68,.6); border-radius:12px; padding:3px 10px; background:#2a2a2a; }
+
+  .events{ display:flex; gap:8px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--divider); background:var(--bg-primary); align-items:center; font-size:13px; }
+  main{ max-width:900px; margin:0 auto; padding:24px 16px 160px; }
+  h1{ font-size:22px; color:var(--gold-light); margin:0 0 6px; }
+  h2{ font-size:15px; font-weight:800; color:var(--gold-light); margin:22px 0 8px; }
+
+  .shop-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+  .shop-card{ background:var(--bg-input); border:1px solid var(--divider-strong); border-radius:4px; padding:12px; display:flex; flex-direction:column; }
+  .shop-card img{ width:100%; height:80px; object-fit:cover; border-radius:3px; margin-bottom:8px; }
+  .shop-card-name{ font-weight:700; margin-bottom:6px; }
+  .shop-card-desc{ font-size:13px; flex:1; margin-bottom:12px; color:var(--muted); }
+  .owned{ text-align:center; padding:8px; border-radius:2px; background:rgba(127,163,99,0.16); color:var(--green); font-weight:700; font-size:13px; border:1px solid rgba(127,163,99,0.4); }
+
+  .view-toggle{ display:inline-flex; border:1px solid var(--divider-strong); border-radius:3px; overflow:hidden; }
+  .view-toggle button{ background:transparent; border:0; color:var(--muted); padding:5px 12px; }
+  .view-toggle button.on{ background:rgba(207,154,68,0.16); color:var(--gold-light); }
+  .pet-row{ display:flex; gap:14px; align-items:center; padding:10px; border:1px solid var(--divider); border-radius:4px; margin-bottom:8px; cursor:pointer; background:var(--bg-secondary); }
+  .pet-row:hover, .bubble:hover{ border-color:var(--divider-strong); }
+  .pet-row img{ width:56px; height:56px; object-fit:contain; }
+  .pet-row .grow{ flex:1; min-width:0; }
+  .tag{ display:inline-block; font-size:12px; padding:0 7px; border-radius:10px; border:1px solid var(--divider-strong); color:var(--muted); margin-right:4px; }
+  .tag.active{ color:#1a1408; background:var(--gold); border-color:var(--gold); }
+  .xpbar{ height:6px; background:rgba(0,0,0,.4); border-radius:3px; overflow:hidden; margin-top:4px; max-width:220px; }
+  .xpbar i{ display:block; height:100%; background:linear-gradient(90deg, #a97832, #f0c86e); }
+  .bubbles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px; }
+  .bubble{ text-align:center; cursor:pointer; border:1px solid transparent; border-radius:6px; padding:8px; }
+  .bubble .round{ width:84px; height:84px; margin:0 auto 6px; border-radius:50%; background:radial-gradient(circle, var(--bg-card), var(--bg-input)); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--divider-strong); }
+  .bubble.active .round{ border-color:var(--gold); box-shadow:0 0 12px rgba(240,200,110,.5); }
+  .bubble img{ width:76px; height:76px; object-fit:contain; }
+  .details{ border:1px solid var(--divider-strong); border-radius:4px; padding:16px; margin-top:14px; background:var(--bg-secondary); display:flex; gap:18px; flex-wrap:wrap; }
+  .details img{ width:120px; height:120px; object-fit:contain; }
+  .details input{ background:var(--bg-input); color:var(--text); border:1px solid var(--divider-strong); border-radius:3px; padding:6px 8px; width:200px; }
+  .egg-row{ display:flex; gap:12px; align-items:center; padding:8px 10px; border:1px dashed var(--divider-strong); border-radius:4px; margin-bottom:8px; }
+  .egg-row img{ width:40px; height:40px; object-fit:contain; }
+
+  /* the corner overlay */
+  .overlay{ position:fixed; right:20px; bottom:20px; z-index:50; display:flex; flex-direction:column; align-items:center; }
+  .overlay .clickable{ cursor:pointer; }
+  .overlay .tip{ position:absolute; right:0; bottom:100%; margin-bottom:10px; width:260px; background:var(--bg-secondary); border:1px solid var(--divider-strong); border-radius:4px; padding:10px 12px; font-size:13px; display:none; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .overlay:hover .tip{ display:block; }
+  .tip ul{ margin:6px 0 0; padding:0; list-style:none; }
+  .tip li.done{ color:var(--green); }
+  .tip li.done::before{ content:'✓ '; }
+  .tip li:not(.done)::before{ content:'○ '; color:var(--faint); }
+  .pet-ov{ position:relative; text-align:center; }
+  .pet-ov img{ width:var(--size); height:var(--size); object-fit:contain; animation:petBob 2.2s ease-in-out infinite; transform-origin:50% 90%; }
+  @keyframes petBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4%); } }
+  .pet-ov .lvl{ font-size:12px; font-weight:800; color:var(--gold-light); text-shadow:0 1px 4px #000; }
+  .pet-ov .xpbar{ width:calc(var(--size) * .8); margin:2px auto 0; }
+  .float{ position:absolute; left:50%; top:0; transform:translateX(-50%); white-space:nowrap; pointer-events:none; font-weight:800; font-size:17px; color:var(--gold-light); text-shadow:0 2px 6px rgba(0,0,0,.7); animation:floatUp 1.3s ease-out forwards; }
+  @keyframes floatUp{ from{ transform:translate(-50%,0); opacity:1; } to{ transform:translate(-50%,-60px); opacity:0; } }
+
+  .dev{ position:fixed; left:12px; bottom:12px; z-index:60; background:#141008; border:1px solid var(--divider-strong); border-radius:4px; padding:8px 12px; font-size:13px; }
+  .dev[open]{ width:250px; }
+  .dev summary{ cursor:pointer; color:var(--gold-light); font-weight:700; }
+  .dev label{ display:block; margin-top:6px; }
+  .dev .btn{ padding:4px 8px; font-size:12px; margin:6px 4px 0 0; }
+  .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); background:var(--red); color:#fff; padding:8px 14px; border-radius:4px; z-index:80; font-size:14px; }
+  .toast.ok{ background:#4d6b3a; }
+</style>
+</head>
+<body>
+<div class="mock-banner">Pet sandbox, mock mode: nothing here touches the real site or database. State is saved in this browser only.</div>
+<nav id="nav"></nav>
+<div class="events">
+  <span class="muted">Site events:</span>
+  <button class="btn secondary" data-action="claim_sparkle">Click a gold sparkle</button>
+  <button class="btn secondary" data-game="win">Minigame: win</button>
+  <button class="btn secondary" data-game="lose">Minigame: lose</button>
+</div>
+<main id="main"><p class="muted">Loading…</p></main>
+<div class="overlay" id="overlay"></div>
+<details class="dev" id="dev">
+  <summary>Sandbox controls</summary>
+  <button class="btn" id="dev-gold">+1,000 gold</button>
+  <button class="btn" id="dev-actions">Do every action</button>
+  <button class="btn secondary" id="dev-reset">Reset everything</button>
+  <label><input type="checkbox" id="dev-slow"> Slow motion (×3)</label>
+  <label><input type="checkbox" id="dev-sound"> Sound</label>
+  <label>Overlay size <select id="dev-size"><option>80</option><option selected>120</option><option>160</option></select></label>
+</details>
+
+<script src="helpers/generate-pet.js"></script>
+<script src="helpers/pet-api-mock.js"></script>
+<script src="helpers/egg-fx.js"></script>
+<script>
+const TABS = [
+  ['calendar', 'Raid Calendar', 'visit_calendar'], ['strategies', 'Boss Strategies', 'visit_strategies'],
+  ['roster', 'Roster', 'visit_roster'], ['loot', 'Loot Log', 'visit_loot'], ['guildbank', 'Guild Bank', 'visit_guildbank'],
+  ['gallery', 'Gallery', 'view_gallery'], ['shop', 'Shop', 'open_shop'], ['settings', 'Settings', null],
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pref = (key, fallback) => { try { return localStorage.getItem('pets-sandbox-' + key) ?? fallback; } catch (e) { return fallback; } };
+const setPref = (key, value) => { try { localStorage.setItem('pets-sandbox-' + key, value); } catch (e) {} };
+
+let catalog, api, tab = 'calendar', stableView = pref('stable-view', 'list'), openPetId = null;
+let overlay = { mode: null, id: null, fx: null }, hatching = false;
+let size = +pref('overlay-size', 120);
+
+const eggArt = key => `eggs/${key}/${catalog.eggs[key].animations.idle.src}`;
+const petArt = pet => `monsters/${pet.monsterKey}/${catalog.monsters[pet.monsterKey].animations.idle.src}`;
+
+function toast(message, ok = false) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (ok ? ' ok' : '');
+  t.textContent = message;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function attempt(fn) {
+  try { return fn(); } catch (e) { toast(e.message); return null; }
+}
+
+/* ---------- actions and events ---------- */
+function doAction(key) {
+  const result = attempt(() => api.recordSiteAction(key));
+  if (!result) return;
+  for (const a of result.advanced) {
+    if (overlay.mode === 'egg' && overlay.id === a.purchaseId) overlay.fx.checkOff(a.done, a.total);
+  }
+  renderOverlayTip();
+  if (tab === 'stable') renderMain();
+}
+
+function playMinigame(won) {
+  const result = api.awardPetXp(won);
+  if (!result.pet) return toast(`Minigame ${won ? 'won' : 'lost'}. No active pet, so no XP.`, true);
+  renderOverlay(true);
+  floatOverlay(`+${result.awarded} XP` + (result.leveledUp ? ` · Level ${result.pet.level}!` : ''));
+  if (tab === 'stable') renderMain();
+}
+
+function floatOverlay(text) {
+  const f = document.createElement('div');
+  f.className = 'float';
+  f.textContent = text;
+  document.getElementById('overlay').appendChild(f);
+  setTimeout(() => f.remove(), 1400);
+}
+
+/* ---------- top bar and pages ---------- */
+function renderNav() {
+  const s = api.getState();
+  const tabs = [...TABS];
+  if (s.pets.length) tabs.splice(7, 0, ['stable', 'Stable', null]);
+  document.getElementById('nav').innerHTML = `<span class="title">HATED Guild Hall</span>` +
+    tabs.map(([key, label]) => `<button class="tab ${key === 'stable' ? 'stable' : ''} ${key === tab ? 'on' : ''}" data-tab="${key}">${label}</button>`).join('') +
+    `<span class="gold">&#x1F4B0; ${s.gold}</span>`;
+}
+
+function goTab(key) {
+  tab = key;
+  const action = (TABS.find(t => t[0] === key) || [])[2];
+  if (action) doAction(action);
+  renderNav();
+  renderMain();
+}
+
+function renderMain() {
+  const main = document.getElementById('main');
+  const s = api.getState();
+  if (tab === 'shop') {
+    main.innerHTML = `<h1>Shop</h1><p class="muted">Stand-in for the Shop modal. Only the new Pet Eggs section is mocked.</p>
+      <h2>Pet Eggs</h2><div class="shop-grid">${api.getShopItems().map(item => `
+        <div class="shop-card">
+          <img src="../${esc(item.image_url)}" alt="${esc(item.name)}">
+          <div class="shop-card-name">${esc(item.name)}</div>
+          <div class="shop-card-desc">${esc(item.description)}</div>
+          <div class="muted" style="font-size:13px; margin-bottom:8px;">&#x1F4B0; ${item.cost}</div>
+          ${item.owned ? `<div class="owned">&#10003; Owned</div>` :
+            `<button class="btn" data-buy="${esc(item.id)}" ${s.gold < item.cost ? 'disabled' : ''}>${s.gold < item.cost ? 'Not enough gold' : 'Redeem'}</button>`}
+        </div>`).join('')}</div>`;
+  } else if (tab === 'stable') {
+    main.innerHTML = renderStable(s);
+  } else if (tab === 'settings') {
+    main.innerHTML = `<h1>Settings</h1><p class="muted">Stand-in page.</p>
+      <button class="btn secondary" data-action="set_character_name">Save character name</button>`;
+  } else {
+    const [, label] = TABS.find(t => t[0] === tab);
+    main.innerHTML = `<h1>${label}</h1><p class="muted">Stand-in page. Opening it counts as a site action.</p>` +
+      (tab === 'calendar' ? `<button class="btn secondary" data-action="rsvp_event">RSVP to a raid</button>` : '');
+  }
+}
+
+function renderStable(s) {
+  const pets = s.pets;
+  const detail = pets.find(p => p.id === openPetId);
+  const typeLine = p => `${esc(catalog.monsters[p.monsterKey].name)} · ${esc(p.type)} · ${esc(p.rarity)}`;
+  const list = stableView === 'list'
+    ? pets.map(p => `
+      <div class="pet-row" data-open="${p.id}">
+        <img src="${petArt(p)}" alt="">
+        <div class="grow">
+          <div><strong>${esc(p.nickname)}</strong> ${p.active ? '<span class="tag active">Active</span>' : ''}</div>
+          <div class="muted" style="font-size:13px;">${typeLine(p)} · <span class="tag">${esc(p.personality)}</span></div>
+          <div style="font-size:12px;">Level ${p.level} <span class="muted">· ${p.totalXp} XP</span></div>
+          <div class="xpbar"><i style="width:${Math.round(p.levelProgress * 100)}%"></i></div>
+        </div>
+      </div>`).join('')
+    : `<div class="bubbles">${pets.map(p => `
+      <div class="bubble ${p.active ? 'active' : ''}" data-open="${p.id}">
+        <div class="round"><img src="${petArt(p)}" alt=""></div>
+        <div><strong>${esc(p.nickname)}</strong></div>
+        <div class="muted" style="font-size:12px;">Level ${p.level}</div>
+      </div>`).join('')}</div>`;
+  const eggs = s.eggs.map(e => `
+    <div class="egg-row"><img src="${eggArt(e.eggKey)}" alt=""><div><strong>${esc(catalog.eggs[e.eggKey].name)}</strong>
+    <div class="muted" style="font-size:13px;">${e.done} / ${e.total}${e.ready ? ' · Ready to hatch: click it in the corner' : ''}</div></div></div>`).join('');
+  return `<h1>Stable</h1>
+    <div style="display:flex; align-items:center; gap:12px;"><span class="muted">${pets.length} pet${pets.length === 1 ? '' : 's'}</span>
+      <span class="view-toggle"><button data-view="list" class="${stableView === 'list' ? 'on' : ''}">List</button><button data-view="bubble" class="${stableView === 'bubble' ? 'on' : ''}">Bubbles</button></span></div>
+    <div style="margin-top:12px;">${list}</div>
+    ${detail ? `
+      <div class="details">
+        <img src="${petArt(detail)}" alt="">
+        <div style="flex:1; min-width:220px;">
+          <div style="font-size:18px;"><strong>${esc(detail.nickname)}</strong> ${detail.active ? '<span class="tag active">Active</span>' : ''}</div>
+          <div class="muted">${typeLine(detail)}</div>
+          <div style="margin-top:6px;">Personality: <span class="tag">${esc(detail.personality)}</span></div>
+          <div>Likes: ${detail.likes.map(esc).join(', ')}</div>
+          <div>Dislikes: ${detail.dislikes.map(esc).join(', ')}</div>
+          <div class="muted" style="font-size:13px; margin-top:6px;">From the ${esc(catalog.eggs[detail.eggKey].name)} · hatched ${new Date(detail.hatchedAt).toLocaleString()}</div>
+          <div style="margin-top:6px;">Level ${detail.level} · ${detail.totalXp} XP</div>
+          <div class="xpbar"><i style="width:${Math.round(detail.levelProgress * 100)}%"></i></div>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="nick" maxlength="${PetApiMock.NICKNAME_MAX}" value="${esc(detail.nickname)}">
+            <button class="btn secondary" data-rename="${detail.id}">Rename</button>
+            ${detail.active ? '' : `<button class="btn" data-activate="${detail.id}">Make active</button>`}
+          </div>
+        </div>
+      </div>` : ''}
+    ${eggs ? `<h2>Unhatched eggs</h2>${eggs}` : ''}`;
+}
+
+/* ---------- corner overlay ---------- */
+// Shows the first unhatched egg if there is one, otherwise the active pet.
+function renderOverlay(force = false) {
+  if (hatching) return;
+  const s = api.getState();
+  const egg = s.eggs[0];
+  const pet = s.pets.find(p => p.active);
+  const mode = egg ? 'egg' : pet ? 'pet' : null;
+  const id = egg ? egg.id : pet ? pet.id : null;
+  const box = document.getElementById('overlay');
+  box.style.setProperty('--size', size + 'px');
+  if (!force && mode === overlay.mode && id === overlay.id) return renderOverlayTip();
+  overlay = { mode, id, fx: null };
+  if (mode === 'egg') {
+    box.innerHTML = `<div class="tip" id="tip"></div><div class="clickable" id="egg-slot"></div>`;
+    overlay.fx = EggFx.create(document.getElementById('egg-slot'), { eggSrc: eggArt(egg.eggKey), size });
+    overlay.fx.setReady(egg.ready);
+    document.getElementById('egg-slot').onclick = hatchFromOverlay;
+  } else if (mode === 'pet') {
+    box.innerHTML = `<div class="tip" id="tip"></div><div class="pet-ov"><img src="${petArt(pet)}" alt=""><div class="lvl">${esc(pet.nickname)} · Lv ${pet.level}</div>
+      <div class="xpbar"><i style="width:${Math.round(pet.levelProgress * 100)}%"></i></div></div>`;
+  } else {
+    box.innerHTML = '';
+  }
+  renderOverlayTip();
+}
+
+function renderOverlayTip() {
+  const tip = document.getElementById('tip');
+  if (!tip) return;
+  const s = api.getState();
+  if (overlay.mode === 'egg') {
+    const egg = s.eggs.find(e => e.id === overlay.id);
+    if (!egg) return;
+    const def = catalog.eggs[egg.eggKey];
+    tip.innerHTML = `<strong>${esc(def.name)}</strong> · ${egg.done} / ${egg.total}
+      <div class="muted">${egg.ready ? 'Ready! Click the egg to hatch it.' : 'Do these around the site to hatch it:'}</div>
+      <ul>${def.hatch.actions.map(a => `<li class="${egg.doneKeys.includes(a) ? 'done' : ''}">${esc(catalog.actions[a])}</li>`).join('')}</ul>`;
+    overlay.fx.setReady(egg.ready);
+  } else if (overlay.mode === 'pet') {
+    const pet = s.pets.find(p => p.id === overlay.id);
+    tip.innerHTML = `<strong>${esc(pet.nickname)}</strong> <span class="muted">${esc(pet.type)} · ${esc(pet.rarity)}</span>
+      <div>Level ${pet.level} · ${pet.totalXp} XP · <span class="tag">${esc(pet.personality)}</span></div>
+      <div class="muted">Likes ${pet.likes.map(esc).join(', ')}</div>`;
+  }
+}
+
+async function hatchFromOverlay() {
+  if (hatching || overlay.mode !== 'egg') return;
+  const egg = api.getState().eggs.find(e => e.id === overlay.id);
+  if (!egg.ready) return overlay.fx.checkOff(egg.done, egg.total);
+  const pet = attempt(() => api.hatchPet(egg.id));
+  if (!pet) return;
+  hatching = true;
+  document.getElementById('tip').innerHTML = '';
+  await overlay.fx.hatch({ petSrc: petArt(pet), petName: pet.nickname });
+  await new Promise(r => setTimeout(r, 1400 * EggFx.speed));
+  hatching = false;
+  renderNav();
+  renderMain();
+  renderOverlay(true);
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, [data-open]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.tab) goTab(d.tab);
+  else if (d.action) doAction(d.action);
+  else if (d.game) playMinigame(d.game === 'win');
+  else if (d.buy) {
+    if (attempt(() => api.purchaseShopItem(d.buy))) { toast(`Bought the ${catalog.eggs[d.buy].name}! It's in the corner.`, true); renderNav(); renderMain(); renderOverlay(); }
+  } else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
+  else if (d.open) { openPetId = d.open; renderMain(); }
+  else if (d.activate) { api.setActivePet(d.activate); renderMain(); renderOverlay(); }
+  else if (d.rename) { if (attempt(() => api.renamePet(d.rename, document.getElementById('nick').value))) { renderMain(); renderOverlay(true); } }
+});
+
+const devPanel = document.getElementById('dev');
+devPanel.open = pref('dev-open', '1') === '1';
+devPanel.addEventListener('toggle', () => setPref('dev-open', devPanel.open ? '1' : '0'));
+document.getElementById('dev-gold').onclick = () => { api.dev.addGold(1000); renderNav(); renderMain(); };
+document.getElementById('dev-actions').onclick = () => {
+  const keys = Object.keys(catalog.actions);
+  keys.forEach((key, i) => setTimeout(() => doAction(key), i * 450 * EggFx.speed));
+};
+document.getElementById('dev-reset').onclick = () => {
+  api.dev.reset(); openPetId = null; tab = 'calendar'; overlay = { mode: null, id: null, fx: null };
+  renderNav(); renderMain(); renderOverlay(true);
+};
+document.getElementById('dev-slow').onchange = e => { EggFx.speed = e.target.checked ? 3 : 1; };
+document.getElementById('dev-sound').onchange = e => { EggFx.sound = e.target.checked; };
+document.getElementById('dev-size').value = String(size);
+document.getElementById('dev-size').onchange = e => { size = +e.target.value; setPref('overlay-size', size); renderOverlay(true); };
+
+PetApiMock.loadCatalog('').then(c => {
+  catalog = c;
+  let storage = null;
+  try { storage = window.localStorage; } catch (e) {}
+  api = PetApiMock.createPetApi(catalog, { storage });
+  renderNav();
+  renderMain();
+  renderOverlay(true);
+}).catch(e => {
+  document.getElementById('main').innerHTML = `<h1>Couldn't load the pets</h1><p class="muted">${esc(e.message)}</p>
+    <p class="muted">Serve the repo over HTTP from its root (python -m http.server 8080) and open /pets/sandbox.html.</p>`;
+});
+</script>
+</body>
+</html>

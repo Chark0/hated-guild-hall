@@ -54,9 +54,42 @@ Shown once, after the celebration for a member's first egg.
 - Hovering any XP bar (in the corner, the panel or the Collection) grows it slightly and shows the fraction across it, such as "65 / 100 XP", in light bold text. At the hidden cap it shows total XP instead.
 - Minigame XP floats "+13 XP", or "Level 2!" on a level-up.
 
+## 7. Sound
+
+The site has no sounds today, so this sets the standard. A shared helper (`pets/helpers/sfx.js`) plays every sound, with one master volume and a **Pet sounds** toggle in Companion settings that turns them all off. Browsers only allow sound once the member has clicked something on the page; before that, sounds are skipped silently.
+
+| Moment | Sound | Kind |
+| --- | --- | --- |
+| Purchase celebration (any Shop item) | Short unlock chime | Site standard |
+| Hatch action ticked off | Soft tick | Site standard |
+| Hatch: crack, then flash | Crack, then a fanfare | Site standard |
+| Pet revealed after the flash | The monster's call | Per monster |
+| Pet clicked | The monster's call, at most once every 3 seconds | Per monster |
+| Level up | The monster's call | Per monster |
+| Easter egg: food thrown across the screen | A short whoosh | Site standard |
+
+- **Per-monster call:** `sounds.call` in monster.json (`src`, optional `volume` and `source`), under 100 KB. The validator checks the file, and `new-pet-monster` asks for it in its art step.
+- **Sourcing:** Wowhead NPC pages list each creature's sounds as `.ogg` files, the same way they expose model renders. It's Blizzard IP, the same caveat as the art.
+
+Open questions:
+- [ ] Pet sounds on or off by default? (Proposed: on, at a quiet volume.)
+- [ ] Site-standard sounds: generated in code, as the sandbox does now (no files), or real audio files, such as WoW UI sounds?
+- [ ] Should every monster need a call, or is it optional with a generic fallback chirp?
+- [ ] For the Baby's call: which Wowhead NPC page is it? I only have its model's display ID (21362).
+
+## 8. Easter egg: thrown food
+
+Now and then the active pet "throws" something across the screen. A monster opts in by listing what it throws in monster.json: `throws`, a list of emoji (`{ "emoji": "🍌" }`) or images (`{ "src": "assets/carrot.webp" }`). The Baby throws a banana peel and a carrot.
+
+- **Throw:** the pet rocks, then the item flies from it across the screen in a spinning arc and leaves the other side, in about 1.5 seconds. A whoosh plays if Pet sounds is on. It doesn't block clicks.
+- **How often:** at most once in each quarter of the clock hour (:00–:14, :15–:29, :30–:44, :45–:59), so at most 4 an hour. Each quarter has about a 50% chance of a throw, at a random moment within it. Two can still land close together across a boundary, such as :14 and :16.
+- **Remembered across pages:** the last quarter with a throw is saved in the browser, so a page reload can't cause a second throw in the same quarter.
+- **Only when it makes sense:** the active companion is a pet with `throws`, the overlay is shown, and the browser tab is visible.
+
 ## Decisions
 
 - **2026-10-01:** One "Always make new companions active" setting. It skips the activate prompt, which otherwise appears for every new egg.
 - **2026-10-01:** A hatched pet always takes over the egg's active slot. Hatching never prompts.
 - **2026-10-01:** Overlay size isn't a member setting for now.
 - **2026-10-02:** Panels open on click only, and hover just wobbles or rocks. A hover-opened panel closed as the mouse moved to its Hatch button, and a quieter hover looks better.
+- **2026-10-02:** All companion sounds sit behind one **Pet sounds** setting that members can turn off.

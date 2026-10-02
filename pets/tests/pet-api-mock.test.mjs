@@ -53,10 +53,10 @@ test('only distinct, listed actions count, and only after the egg was bought', (
   const api = createPetApi(catalog);
   api.recordSiteAction('visit_calendar'); // before buying: doesn't count toward the egg
   const { purchase } = api.purchaseShopItem('test-egg');
-  assert.deepEqual(api.recordSiteAction('visit_loot').advanced, []); // not on this egg's list
-  assert.equal(api.recordSiteAction('visit_roster').advanced[0].done, 1);
-  assert.deepEqual(api.recordSiteAction('visit_roster').advanced, []); // repeat
-  const last = api.recordSiteAction('visit_calendar').advanced[0];
+  assert.equal(api.recordSiteAction('visit_loot').advanced, null); // not on this egg's list
+  assert.equal(api.recordSiteAction('visit_roster').advanced.done, 1);
+  assert.equal(api.recordSiteAction('visit_roster').advanced, null); // repeat
+  const last = api.recordSiteAction('visit_calendar').advanced;
   assert.deepEqual([last.purchaseId, last.done, last.ready], [purchase.id, 2, true]);
   assert.throws(() => api.recordSiteAction('made_up'), /Unknown action/);
 });
@@ -99,18 +99,20 @@ test('minigames pay 13 XP for a win and 5 for a loss to the active pet, and leve
 });
 
 test('XP goes only to the active pet, and nowhere without one', () => {
-  assert.deepEqual(createPetApi(catalog).awardPetXp(true), { awarded: 0, pet: null });
+  assert.deepEqual(createPetApi(catalog).awardPetXp(true), { awarded: 0, pet: null, reason: 'none' });
   const { api, pet: first } = hatched();
   api.dev.addGold(1000);
+  api.setPrefs({ autoActivate: true });
   const { purchase } = api.purchaseShopItem('test-egg');
+  assert.deepEqual(api.awardPetXp(true), { awarded: 0, pet: null, reason: 'egg' }); // an active egg earns no XP
   api.recordSiteAction('visit_calendar');
   api.recordSiteAction('visit_roster');
   const second = api.hatchPet(purchase.id);
-  assert.equal(api.getState().activePetId, first.id); // a new hatch doesn't steal active
-  api.setActivePet(second.id);
   api.awardPetXp(true);
+  api.setActive(first.id);
+  api.awardPetXp(false);
   const pets = Object.fromEntries(api.getState().pets.map(p => [p.id, p.totalXp]));
-  assert.deepEqual(pets, { [first.id]: 0, [second.id]: 13 });
+  assert.deepEqual(pets, { [first.id]: 5, [second.id]: 13 });
 });
 
 test('at the hidden cap the bar stays full and XP keeps banking', () => {
@@ -157,9 +159,81 @@ test('an egg can be bought again once the last one has hatched', () => {
 });
 
 test('state saved before items existed still loads', () => {
-  const store = { 'pets-mock-state': JSON.stringify({ gold: 50, purchases: [], pets: [], activePetId: null, actions: {}, nextId: 1 }) };
+  const store = { 'pets-mock-state': JSON.stringify({ gold: 50, purchases: [], pets: [], activePetId: 'pet-7', actions: {}, nextId: 1 }) };
   const storage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   const api = createPetApi(catalog, { storage });
   assert.deepEqual(api.getState().items, []);
   assert.equal(api.getState().gold, 50);
+  assert.equal(api.getState().activeId, 'pet-7'); // the old activePetId carries over
+  assert.deepEqual(api.getState().prefs, { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false });
+});
+
+/* ---------- the active companion (pets/FLOW.md) ---------- */
+
+test('a first egg becomes active by itself and asks for first-time setup', () => {
+  const api = createPetApi(catalog);
+  const r = api.purchaseShopItem('test-egg');
+  assert.deepEqual([r.becameActive, r.askToActivate, r.needsSetup], [true, false, true]);
+  assert.deepEqual([api.getState().activeId, api.getState().activeKind], [r.purchase.id, 'egg']);
+  api.setPrefs({ setupDone: true });
+  api.dev.addGold(1000);
+  api.recordSiteAction('visit_calendar');
+  api.recordSiteAction('visit_roster');
+  api.hatchPet(r.purchase.id);
+  assert.equal(api.purchaseShopItem('test-egg').needsSetup, false);
+});
+
+test('a new egg asks to become active when another companion is, unless "always" is on', () => {
+  const { api, pet } = hatched();
+  api.dev.addGold(1000);
+  const asked = api.purchaseShopItem('test-egg');
+  assert.deepEqual([asked.becameActive, asked.askToActivate], [false, true]);
+  assert.equal(api.getState().activeId, pet.id);
+  api.setActive(asked.purchase.id);
+  assert.equal(api.getState().activeKind, 'egg');
+
+  const { api: auto } = hatched();
+  auto.setPrefs({ autoActivate: true });
+  const r = auto.purchaseShopItem('test-egg');
+  assert.deepEqual([r.becameActive, r.askToActivate], [true, false]);
+  assert.equal(auto.getState().activeId, r.purchase.id);
+});
+
+test("an inactive egg doesn't tick off actions and can't hatch", () => {
+  const { api, pet } = hatched();
+  api.dev.addGold(1000);
+  const { purchase } = api.purchaseShopItem('test-egg'); // stays inactive: the pet is active
+  assert.equal(api.recordSiteAction('open_shop').advanced, null);
+  assert.equal(api.getState().eggs[0].done, 0);
+  api.setActive(purchase.id);
+  api.recordSiteAction('open_shop');
+  api.recordSiteAction('visit_roster');
+  api.setActive(pet.id);
+  assert.throws(() => api.hatchPet(purchase.id), /Only your active companion can hatch/);
+});
+
+test("a hatched pet always takes over the egg's active slot", () => {
+  const { api } = hatched();
+  api.dev.addGold(1000);
+  api.setPrefs({ autoActivate: true });
+  const { purchase } = api.purchaseShopItem('test-egg');
+  api.recordSiteAction('visit_calendar');
+  api.recordSiteAction('visit_roster');
+  const second = api.hatchPet(purchase.id);
+  assert.equal(second.active, true);
+  assert.deepEqual([api.getState().activeId, api.getState().activeKind], [second.id, 'pet']);
+});
+
+test('only your own eggs and pets can be made active', () => {
+  const { api, pet } = hatched();
+  assert.throws(() => api.setActive('pet-999'), /not yours/);
+  assert.throws(() => api.setActive(pet.purchaseId), /not yours/); // a hatched egg is gone
+});
+
+test('companion settings are validated', () => {
+  const api = createPetApi(catalog);
+  assert.deepEqual(api.setPrefs({ corner: 'top-left', visible: false }), { corner: 'top-left', visible: false, autoActivate: false, setupDone: false });
+  assert.throws(() => api.setPrefs({ corner: 'middle' }), /Corner must be one of/);
+  assert.throws(() => api.setPrefs({ visible: 'no' }), /"visible" must be true or false/);
+  assert.equal(api.getState().prefs.corner, 'top-left'); // a refused change leaves the old settings
 });

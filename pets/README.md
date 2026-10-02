@@ -88,7 +88,7 @@ Each animation entry is `{ "src": "assets/idle.png", "frames": 4, "fps": 6, "fra
 ## Roadmap
 
 1. [x] **Review the flow:** settle the open questions in [FLOW.md](FLOW.md).
-2. [ ] **Build it in mock mode:** `sandbox.html` and `helpers/pet-api-mock.js` follow FLOW.md, with a test for every rule.
+2. [x] **Build it in mock mode:** `sandbox.html` and `helpers/pet-api-mock.js` follow FLOW.md, with a test for every rule.
 3. [ ] **Backend handoff:** `BACKEND.md` for whoever has Supabase access, written from the finished mock (its methods and tests are the spec). It covers the tables and columns, row-level security, each RPC's inputs, rules and error reasons, and how they fit the existing `purchase_shop_item`. It comes with a draft SQL migration and the eggs' `shop_item.sql`.
 4. [ ] **Wire into the site:** `index.html` calls a real API module with the same methods as the mock. This can run alongside step 3 against the mock, and switches over when the backend lands.
 5. [ ] **Launch:** the backend is applied, the eggs' `shop_item.sql` is run, and the full flow is checked on the live site.
@@ -103,9 +103,9 @@ python -m http.server 8080        # from the repo root
 # open http://localhost:8080/pets/sandbox.html
 ```
 
-Redeem asks to confirm, then celebrates the unlock; two sample name customizations show the flow works for any Shop item.
-Visit tabs, RSVP, click a sparkle or open the Shop to tick off hatch actions. The Collection tab (pets, eggs, cosmetics) appears once you own anything. Win or lose minigames to give XP to the active pet.
-The Sandbox controls panel has extra gold, "Do every action", slow motion for tuning animations, sound, overlay size and a reset.
+It follows [FLOW.md](FLOW.md): buy an egg (confirm, celebrate, make it active, first-time setup), tick off actions, hatch it from the corner panel, and manage companions in Collection → Companion settings.
+Two sample name customizations show the purchase flow works for any Shop item. Win or lose minigames to give XP to the active pet.
+The Sandbox controls panel has extra gold, "Do every action", fast idle wobbles (2–4 s instead of 12–20 s), slow motion, sound, overlay size and a reset.
 Each method in the mock applies the rules its real RPC must enforce, and `tests/pet-api-mock.test.mjs` pins those rules down.
 
 ## Checking an egg

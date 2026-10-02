@@ -16,6 +16,7 @@
   .btn{ background:var(--gold); color:#1a1408; border:0; border-radius:3px; padding:7px 12px; font-weight:700; }
   .btn:disabled{ opacity:.45; cursor:default; }
   .btn.secondary{ background:transparent; color:var(--gold-light); border:1px solid var(--divider-strong); }
+  .btn.small{ padding:3px 8px; font-size:12px; }
   .muted{ color:var(--muted); }
   .mock-banner{ background:#5a2f12; color:#ffd9a8; text-align:center; font-size:13px; padding:4px 16px; }
 
@@ -23,11 +24,11 @@
   nav .title{ font-weight:800; color:var(--gold-light); margin-right:10px; }
   nav .tab{ background:transparent; border:1px solid transparent; color:var(--muted); border-radius:3px; padding:5px 8px; font-size:14px; }
   nav .tab.on{ color:var(--gold-light); border-color:var(--divider-strong); background:rgba(207,154,68,0.08); }
-  nav .tab.stable{ color:var(--gold-light); }
+  nav .tab.collection{ color:var(--gold-light); }
   .gold{ margin-left:auto; font-size:13px; font-weight:700; color:var(--gold-light); border:1px solid rgba(207,154,68,.6); border-radius:12px; padding:3px 10px; background:#2a2a2a; }
 
   .events{ display:flex; gap:8px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--divider); background:var(--bg-primary); align-items:center; font-size:13px; }
-  main{ max-width:900px; margin:0 auto; padding:24px 16px 160px; }
+  main{ max-width:900px; margin:0 auto; padding:24px 16px 180px; }
   h1{ font-size:22px; color:var(--gold-light); margin:0 0 6px; }
   h2{ font-size:15px; font-weight:800; color:var(--gold-light); margin:22px 0 8px; }
 
@@ -38,6 +39,8 @@
   .shop-card-desc{ font-size:13px; flex:1; margin-bottom:12px; color:var(--muted); }
   .owned{ text-align:center; padding:8px; border-radius:2px; background:rgba(127,163,99,0.16); color:var(--green); font-weight:700; font-size:13px; border:1px solid rgba(127,163,99,0.4); }
 
+  .settings{ border:1px solid var(--divider-strong); border-radius:4px; padding:12px 14px; background:var(--bg-secondary); display:grid; grid-template-columns:auto 1fr; gap:8px 14px; align-items:center; font-size:14px; }
+  .settings select{ background:var(--bg-input); color:var(--text); border:1px solid var(--divider-strong); border-radius:3px; padding:5px 8px; font:inherit; max-width:280px; }
   .view-toggle{ display:inline-flex; border:1px solid var(--divider-strong); border-radius:3px; overflow:hidden; }
   .view-toggle button{ background:transparent; border:0; color:var(--muted); padding:5px 12px; }
   .view-toggle button.on{ background:rgba(207,154,68,0.16); color:var(--gold-light); }
@@ -59,35 +62,43 @@
   .details input{ background:var(--bg-input); color:var(--text); border:1px solid var(--divider-strong); border-radius:3px; padding:6px 8px; width:200px; }
   .egg-row{ display:flex; gap:12px; align-items:center; padding:8px 10px; border:1px dashed var(--divider-strong); border-radius:4px; margin-bottom:8px; }
   .egg-row img{ width:40px; height:40px; object-fit:contain; }
+  .egg-row .grow{ flex:1; }
 
   /* the corner overlay */
-  .overlay{ position:fixed; right:20px; bottom:20px; z-index:50; display:flex; flex-direction:column; align-items:center; }
-  .overlay .clickable{ cursor:pointer; }
-  .overlay .tip{ position:absolute; right:0; bottom:100%; margin-bottom:10px; width:260px; background:var(--bg-secondary); border:1px solid var(--divider-strong); border-radius:4px; padding:10px 12px; font-size:13px; display:none; box-shadow:0 4px 14px rgba(0,0,0,.5); }
-  .overlay:hover .tip{ display:block; }
-  .tip ul{ margin:6px 0 0; padding:0; list-style:none; }
-  .tip li.done{ color:var(--green); }
-  .tip li.done::before{ content:'✓ '; }
-  .tip li:not(.done)::before{ content:'○ '; color:var(--faint); }
-  .pet-ov{ position:relative; text-align:center; }
-  .pet-ov img{ width:var(--size); height:var(--size); object-fit:contain; animation:petBob 2.2s ease-in-out infinite; transform-origin:50% 90%; }
-  @keyframes petBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4%); } }
+  .overlay{ position:fixed; z-index:50; }
+  .overlay[data-corner=bottom-right]{ right:20px; bottom:20px; }
+  .overlay[data-corner=bottom-left]{ left:20px; bottom:20px; }
+  .overlay[data-corner=top-right]{ right:20px; top:150px; }
+  .overlay[data-corner=top-left]{ left:20px; top:150px; }
+  .companion{ cursor:pointer; text-align:center; }
+  .panel{ position:absolute; width:270px; background:var(--bg-secondary); border:1px solid var(--divider-strong); border-radius:4px; padding:10px 12px; font-size:13px; display:none; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .overlay:hover .panel, .overlay.pinned .panel{ display:block; }
+  .overlay[data-corner^=bottom] .panel{ bottom:100%; margin-bottom:8px; }
+  .overlay[data-corner^=top] .panel{ top:100%; margin-top:8px; }
+  .overlay[data-corner$=right] .panel{ right:0; }
+  .overlay[data-corner$=left] .panel{ left:0; }
+  .panel ul{ margin:6px 0 0; padding:0; list-style:none; }
+  .panel li.done{ color:var(--green); }
+  .panel li.done::before{ content:'✓ '; }
+  .panel li:not(.done)::before{ content:'○ '; color:var(--faint); }
+  .panel .hatch-btn{ width:100%; margin-top:8px; font-size:15px; }
+  .pet-ov img{ width:var(--size); height:var(--size); object-fit:contain; display:block; }
   .pet-ov .lvl{ font-size:12px; font-weight:800; color:var(--gold-light); text-shadow:0 1px 4px #000; }
   .pet-ov .xpbar{ width:calc(var(--size) * .8); margin:2px auto 0; }
   .float{ position:absolute; left:50%; top:0; transform:translateX(-50%); white-space:nowrap; pointer-events:none; font-weight:800; font-size:17px; color:var(--gold-light); text-shadow:0 2px 6px rgba(0,0,0,.7); animation:floatUp 1.3s ease-out forwards; }
   @keyframes floatUp{ from{ transform:translate(-50%,0); opacity:1; } to{ transform:translate(-50%,-60px); opacity:0; } }
 
-  .dev{ position:fixed; left:12px; bottom:12px; z-index:60; background:#141008; border:1px solid var(--divider-strong); border-radius:4px; padding:8px 12px; font-size:13px; }
-  .dev[open]{ width:250px; }
+  .dev{ position:fixed; right:12px; top:50%; transform:translateY(-50%); z-index:40; background:#141008; border:1px solid var(--divider-strong); border-radius:4px; padding:8px 12px; font-size:13px; }
+  .dev[open]{ width:240px; }
   .dev summary{ cursor:pointer; color:var(--gold-light); font-weight:700; }
   .dev label{ display:block; margin-top:6px; }
   .dev .btn{ padding:4px 8px; font-size:12px; margin:6px 4px 0 0; }
-  .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); background:var(--red); color:#fff; padding:8px 14px; border-radius:4px; z-index:80; font-size:14px; }
+  .toast{ position:fixed; left:50%; top:16px; transform:translateX(-50%); background:var(--red); color:#fff; padding:8px 14px; border-radius:4px; z-index:1100; font-size:14px; }
   .toast.ok{ background:#4d6b3a; }
 </style>
 </head>
 <body>
-<div class="mock-banner">Pet sandbox, mock mode: nothing here touches the real site or database. State is saved in this browser only.</div>
+<div class="mock-banner">Pet sandbox, mock mode: nothing here touches the real site or database. State is saved in this browser only. Flow: pets/FLOW.md</div>
 <nav id="nav"></nav>
 <div class="events">
   <span class="muted">Site events:</span>
@@ -102,9 +113,10 @@
   <button class="btn" id="dev-gold">+1,000 gold</button>
   <button class="btn" id="dev-actions">Do every action</button>
   <button class="btn secondary" id="dev-reset">Reset everything</button>
+  <label><input type="checkbox" id="dev-fast"> Fast idle (2–4 s, not 12–20 s)</label>
   <label><input type="checkbox" id="dev-slow"> Slow motion (×3)</label>
   <label><input type="checkbox" id="dev-sound"> Sound</label>
-  <label>Overlay size <select id="dev-size"><option>80</option><option selected>120</option><option>160</option></select></label>
+  <label>Overlay size <select id="dev-size"><option>72</option><option selected>96</option><option>120</option></select> <span class="muted">(not a member setting)</span></label>
 </details>
 
 <script src="helpers/generate-pet.js"></script>
@@ -117,22 +129,26 @@ const TABS = [
   ['roster', 'Roster', 'visit_roster'], ['loot', 'Loot Log', 'visit_loot'], ['guildbank', 'Guild Bank', 'visit_guildbank'],
   ['gallery', 'Gallery', 'view_gallery'], ['shop', 'Shop', 'open_shop'], ['settings', 'Settings', null],
 ];
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const pref = (key, fallback) => { try { return localStorage.getItem('pets-sandbox-' + key) ?? fallback; } catch (e) { return fallback; } };
-const setPref = (key, value) => { try { localStorage.setItem('pets-sandbox-' + key, value); } catch (e) {} };
-
 // Sample non-pet Shop items, so the purchase flow can be tried on something other than an egg.
 const SAMPLE_ITEMS = [
   { id: 'sample-flame', name: 'Flame', description: 'Sample name customization (sandbox only).', cost: 400, category: 'name_customization', image_url: 'flame-bg.webp' },
   { id: 'sample-shadow', name: 'Shadow', description: 'Sample name customization (sandbox only).', cost: 600, category: 'name_customization', image_url: 'shadow-bg.webp' },
 ];
+const CORNER_LABELS = { 'bottom-right': 'Bottom right', 'bottom-left': 'Bottom left', 'top-right': 'Top right', 'top-left': 'Top left' };
+const ALWAYS_LABEL = 'Always make new companions active';
+const ONLY_ACTIVE = 'Only your active companion can hatch or earn XP.';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pref = (key, fallback) => { try { return localStorage.getItem('pets-sandbox-' + key) ?? fallback; } catch (e) { return fallback; } };
+const setPref = (key, value) => { try { localStorage.setItem('pets-sandbox-' + key, value); } catch (e) {} };
 
 let catalog, api, tab = 'calendar', stableView = pref('stable-view', 'list'), openPetId = null;
-let overlay = { mode: null, id: null, fx: null }, hatching = false;
-let size = +pref('overlay-size', 120);
+let overlay = { key: null, fx: null, stopIdle: null }, hatching = false;
+let size = +pref('overlay-size', 96);
 
 const eggArt = key => `eggs/${key}/${catalog.eggs[key].animations.idle.src}`;
 const petArt = pet => `monsters/${pet.monsterKey}/${catalog.monsters[pet.monsterKey].animations.idle.src}`;
+const eggName = e => catalog.eggs[e.eggKey].name;
 
 function toast(message, ok = false) {
   const t = document.createElement('div');
@@ -144,21 +160,24 @@ function toast(message, ok = false) {
 function attempt(fn) {
   try { return fn(); } catch (e) { toast(e.message); return null; }
 }
+function refresh() { renderNav(); renderMain(); renderOverlay(); }
 
-/* ---------- actions and events ---------- */
+/* ---------- site events ---------- */
 function doAction(key) {
   const result = attempt(() => api.recordSiteAction(key));
   if (!result) return;
-  for (const a of result.advanced) {
-    if (overlay.mode === 'egg' && overlay.id === a.purchaseId) overlay.fx.checkOff(a.done, a.total);
+  const a = result.advanced;
+  if (a && overlay.fx) {
+    overlay.fx.checkOff(a.done, a.total);
+    if (a.ready) overlay.fx.setAlert(true);
   }
-  renderOverlayTip();
+  renderPanel();
   if (tab === 'collection') renderMain();
 }
 
 function playMinigame(won) {
   const result = api.awardPetXp(won);
-  if (!result.pet) return toast(`Minigame ${won ? 'won' : 'lost'}. No active pet, so no XP.`, true);
+  if (!result.pet) return toast(result.reason === 'egg' ? 'Minigame done. Your active companion is an egg, and eggs don\'t earn XP.' : 'Minigame done. No active pet, so no XP.', true);
   renderOverlay(true);
   floatOverlay(`+${result.awarded} XP` + (result.leveledUp ? ` · Level ${result.pet.level}!` : ''));
   if (tab === 'collection') renderMain();
@@ -172,13 +191,57 @@ function floatOverlay(text) {
   setTimeout(() => f.remove(), 1400);
 }
 
+/* ---------- 1. buying (FLOW.md §1) ---------- */
+async function buyItem(id) {
+  const item = api.getShopItems().find(i => i.id === id);
+  const egg = catalog.eggs[id];
+  let result;
+  const bought = await ShopFlow.purchase({
+    item: { name: item.name, image: egg ? eggArt(id) : '../' + item.image_url, cost: item.cost },
+    gold: api.getState().gold,
+    buy: async () => { result = api.purchaseShopItem(id); refresh(); },
+    celebration: () => {
+      const base = { message: `The ${item.name} has been added to your collection.`, actions: [{ label: 'View collection', onClick: () => goTab('collection') }] };
+      if (!egg) return base;
+      const hatchNote = `Do ${egg.hatch.distinct_actions} things around the site to hatch it.`;
+      if (result.askToActivate) {
+        return { ...base, note: hatchNote, choice: {
+          question: `Make the ${item.name} your active companion?`, smallPrint: ONLY_ACTIVE,
+          yesLabel: 'Yes', noLabel: 'Not now', checkboxLabel: ALWAYS_LABEL } };
+      }
+      return { ...base, note: `It's now your active companion, in the corner of your screen. ${hatchNote}` };
+    },
+  });
+  if (!bought || !egg) return;
+  if (bought.checked) api.setPrefs({ autoActivate: true });
+  if (bought.answer === 'yes') api.setActive(result.purchase.id);
+  refresh();
+  if (result.needsSetup) await firstTimeSetup();
+}
+
+/* ---------- 2. first-time setup (FLOW.md §2) ---------- */
+async function firstTimeSetup() {
+  const prefs = api.getState().prefs;
+  await ShopFlow.dialog({
+    title: 'Meet your companion',
+    html: `<p>Your companion lives in a corner of every page. Pick a corner:</p>
+      <p><select id="setup-corner">${Object.entries(CORNER_LABELS).map(([k, l]) => `<option value="${k}" ${k === prefs.corner ? 'selected' : ''}>${l}</option>`).join('')}</select></p>
+      <p class="muted" style="font-size:13px;">You can change this any time in <strong>Collection → Companion settings</strong>: move your companion, switch which one is active, or hide it. A hidden companion stays active, and its progress shows in your Collection.</p>`,
+    buttons: [{ label: 'Done', value: true, primary: true }],
+    onOpen(card) {
+      card.querySelector('#setup-corner').onchange = e => { api.setPrefs({ corner: e.target.value }); renderOverlay(true); };
+    },
+  });
+  api.setPrefs({ setupDone: true });
+}
+
 /* ---------- top bar and pages ---------- */
 function renderNav() {
   const s = api.getState();
   const tabs = [...TABS];
   if (s.pets.length || s.eggs.length || s.items.length) tabs.splice(7, 0, ['collection', 'Collection', null]);
   document.getElementById('nav').innerHTML = `<span class="title">HATED Guild Hall</span>` +
-    tabs.map(([key, label]) => `<button class="tab ${key === 'collection' ? 'stable' : ''} ${key === tab ? 'on' : ''}" data-tab="${key}">${label}</button>`).join('') +
+    tabs.map(([key, label]) => `<button class="tab ${key === 'collection' ? 'collection' : ''} ${key === tab ? 'on' : ''}" data-tab="${key}">${label}</button>`).join('') +
     `<span class="gold">&#x1F4B0; ${s.gold}</span>`;
 }
 
@@ -210,7 +273,7 @@ function renderMain() {
   } else if (tab === 'collection') {
     main.innerHTML = renderCollection(s);
   } else if (tab === 'settings') {
-    main.innerHTML = `<h1>Settings</h1><p class="muted">Stand-in page.</p>
+    main.innerHTML = `<h1>Settings</h1><p class="muted">Stand-in page. Companion settings live in the Collection, not here.</p>
       <button class="btn secondary" data-action="set_character_name">Save character name</button>`;
   } else {
     const [, label] = TABS.find(t => t[0] === tab);
@@ -219,9 +282,38 @@ function renderMain() {
   }
 }
 
+function renderCollection(s) {
+  const companions = [...s.eggs.map(e => [e.id, eggName(e) + ' (egg)']), ...s.pets.map(p => [p.id, p.nickname])];
+  const settings = companions.length ? `
+    <h2>Companion settings</h2>
+    <div class="settings">
+      <span>Active companion</span>
+      <select data-setting="active">${companions.map(([id, name]) => `<option value="${id}" ${id === s.activeId ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>
+      <span>Corner</span>
+      <select data-setting="corner">${Object.entries(CORNER_LABELS).map(([k, l]) => `<option value="${k}" ${k === s.prefs.corner ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <span>Show on every page</span>
+      <label><input type="checkbox" data-setting="visible" ${s.prefs.visible ? 'checked' : ''}> <span class="muted">Hidden companions stay active; their progress shows here.</span></label>
+      <span>New companions</span>
+      <label><input type="checkbox" data-setting="autoActivate" ${s.prefs.autoActivate ? 'checked' : ''}> ${ALWAYS_LABEL}</label>
+    </div>
+    <p class="muted" style="font-size:12px; margin:6px 0 0;">${ONLY_ACTIVE}</p>` : '';
+  const eggs = s.eggs.map(e => `
+    <div class="egg-row"><img src="${eggArt(e.eggKey)}" alt=""><div class="grow"><strong>${esc(eggName(e))}</strong> ${e.active ? '<span class="tag active">Active</span>' : ''}
+    <div class="muted" style="font-size:13px;">${e.done} / ${e.total}${e.ready ? ' · Ready to hatch' : ''}${e.active ? '' : ' · Paused while another companion is active'}</div></div>
+    ${e.active ? '' : `<button class="btn small" data-activate="${e.id}">Make active</button>`}</div>`).join('');
+  const items = s.items.map(i => `
+    <div class="shop-card"><img src="../${esc(i.image_url)}" alt=""><div class="shop-card-name">${esc(i.name)}</div>
+    <div class="muted" style="font-size:12px;">Bought ${new Date(i.boughtAt).toLocaleDateString()}</div></div>`).join('');
+  return `<h1>Collection</h1><p class="muted">Everything you've unlocked. Pets are your Stable.</p>
+    ${settings}
+    ${renderStable(s)}
+    ${eggs ? `<h2>Eggs</h2>${eggs}` : ''}
+    ${items ? `<h2>Cosmetics</h2><div class="shop-grid">${items}</div>` : ''}`;
+}
+
 function renderStable(s) {
-  if (!s.pets.length) return '';
   const pets = s.pets;
+  if (!pets.length) return '';
   const detail = pets.find(p => p.id === openPetId);
   const typeLine = p => `${esc(catalog.monsters[p.monsterKey].name)} · ${esc(p.type)} · ${esc(p.rarity)}`;
   const list = stableView === 'list'
@@ -241,9 +333,6 @@ function renderStable(s) {
         <div><strong>${esc(p.nickname)}</strong></div>
         <div class="muted" style="font-size:12px;">Level ${p.level}</div>
       </div>`).join('')}</div>`;
-  const eggs = s.eggs.map(e => `
-    <div class="egg-row"><img src="${eggArt(e.eggKey)}" alt=""><div><strong>${esc(catalog.eggs[e.eggKey].name)}</strong>
-    <div class="muted" style="font-size:13px;">${e.done} / ${e.total}${e.ready ? ' · Ready to hatch: click it in the corner' : ''}</div></div></div>`).join('');
   return `<h2>Pets</h2>
     <div style="display:flex; align-items:center; gap:12px;"><span class="muted">${pets.length} pet${pets.length === 1 ? '' : 's'}</span>
       <span class="view-toggle"><button data-view="list" class="${stableView === 'list' ? 'on' : ''}">List</button><button data-view="bubble" class="${stableView === 'bubble' ? 'on' : ''}">Bubbles</button></span></div>
@@ -266,118 +355,118 @@ function renderStable(s) {
             ${detail.active ? '' : `<button class="btn" data-activate="${detail.id}">Make active</button>`}
           </div>
         </div>
-      </div>` : ''}
-    `;
+      </div>` : ''}`;
 }
 
-function renderCollection(s) {
-  const eggs = s.eggs.map(e => `
-    <div class="egg-row"><img src="${eggArt(e.eggKey)}" alt=""><div><strong>${esc(catalog.eggs[e.eggKey].name)}</strong>
-    <div class="muted" style="font-size:13px;">${e.done} / ${e.total}${e.ready ? ' · Ready to hatch: click it in the corner' : ''}</div></div></div>`).join('');
-  const items = s.items.map(i => `
-    <div class="shop-card"><img src="../${esc(i.image_url)}" alt=""><div class="shop-card-name">${esc(i.name)}</div>
-    <div class="muted" style="font-size:12px;">Bought ${new Date(i.boughtAt).toLocaleDateString()}</div></div>`).join('');
-  return `<h1>Collection</h1><p class="muted">Everything you've unlocked. Pets are your Stable.</p>
-    ${renderStable(s)}
-    ${eggs ? `<h2>Eggs</h2>${eggs}` : ''}
-    ${items ? `<h2>Cosmetics</h2><div class="shop-grid">${items}</div>` : ''}`;
-}
-
-/* ---------- corner overlay ---------- */
-// Shows the first unhatched egg if there is one, otherwise the active pet.
+/* ---------- 3, 4 and 6. the companion in the corner (FLOW.md §3, §4, §6) ---------- */
+// Rebuilds only when the active companion, corner, visibility or size changes, so animations aren't cut off.
 function renderOverlay(force = false) {
   if (hatching) return;
   const s = api.getState();
-  const egg = s.eggs[0];
-  const pet = s.pets.find(p => p.active);
-  const mode = egg ? 'egg' : pet ? 'pet' : null;
-  const id = egg ? egg.id : pet ? pet.id : null;
   const box = document.getElementById('overlay');
+  const egg = s.activeKind === 'egg' && s.eggs.find(e => e.id === s.activeId);
+  const pet = s.activeKind === 'pet' && s.pets.find(p => p.id === s.activeId);
+  const key = [s.activeId, s.prefs.corner, s.prefs.visible, size].join('|');
+  box.dataset.corner = s.prefs.corner;
   box.style.setProperty('--size', size + 'px');
-  if (!force && mode === overlay.mode && id === overlay.id) return renderOverlayTip();
-  overlay = { mode, id, fx: null };
-  if (mode === 'egg') {
-    box.innerHTML = `<div class="tip" id="tip"></div><div class="clickable" id="egg-slot"></div>`;
-    overlay.fx = EggFx.create(document.getElementById('egg-slot'), { eggSrc: eggArt(egg.eggKey), size });
-    overlay.fx.setReady(egg.ready);
-    document.getElementById('egg-slot').onclick = hatchFromOverlay;
-  } else if (mode === 'pet') {
-    box.innerHTML = `<div class="tip" id="tip"></div><div class="pet-ov"><img src="${petArt(pet)}" alt=""><div class="lvl">${esc(pet.nickname)} · Lv ${pet.level}</div>
-      <div class="xpbar"><i style="width:${Math.round(pet.levelProgress * 100)}%"></i></div></div>`;
+  if (!force && key === overlay.key) return renderPanel();
+  if (overlay.stopIdle) overlay.stopIdle();
+  overlay = { key, fx: null, stopIdle: null };
+  box.classList.remove('pinned');
+  if (!s.prefs.visible || (!egg && !pet)) { box.innerHTML = ''; return; }
+
+  box.innerHTML = `<div class="panel" id="panel"></div><div class="companion" id="companion"></div>`;
+  const slot = document.getElementById('companion');
+  if (egg) {
+    overlay.fx = EggFx.create(slot, { eggSrc: eggArt(egg.eggKey), size });
+    overlay.fx.setAlert(egg.ready);
+    overlay.stopIdle = EggFx.every(() => overlay.fx.wobble());
+    slot.onmouseenter = () => overlay.fx.wobble();
   } else {
-    box.innerHTML = '';
+    slot.innerHTML = `<div class="pet-ov"><img src="${petArt(pet)}" alt=""><div class="lvl">${esc(pet.nickname)} · Lv ${pet.level}</div>
+      <div class="xpbar"><i style="width:${Math.round(pet.levelProgress * 100)}%"></i></div></div>`;
+    const img = slot.querySelector('img');
+    overlay.stopIdle = EggFx.every(() => EggFx.rock(img));
+    slot.onmouseenter = () => EggFx.rock(img);
   }
-  renderOverlayTip();
+  // Click pins the panel open (and is how touch screens open it); hover opens it too, via CSS.
+  slot.onclick = e => {
+    e.stopPropagation();
+    box.classList.toggle('pinned');
+    if (overlay.fx) overlay.fx.wobble(); else EggFx.rock(slot.querySelector('img'));
+  };
+  renderPanel();
 }
 
-function renderOverlayTip() {
-  const tip = document.getElementById('tip');
-  if (!tip) return;
+function renderPanel() {
+  const panel = document.getElementById('panel');
+  if (!panel) return;
   const s = api.getState();
-  if (overlay.mode === 'egg') {
-    const egg = s.eggs.find(e => e.id === overlay.id);
-    if (!egg) return;
+  if (s.activeKind === 'egg') {
+    const egg = s.eggs.find(e => e.id === s.activeId);
     const def = catalog.eggs[egg.eggKey];
-    tip.innerHTML = `<strong>${esc(def.name)}</strong> · ${egg.done} / ${egg.total}
-      <div class="muted">${egg.ready ? 'Ready! Click the egg to hatch it.' : 'Do these around the site to hatch it:'}</div>
-      <ul>${def.hatch.actions.map(a => `<li class="${egg.doneKeys.includes(a) ? 'done' : ''}">${esc(catalog.actions[a])}</li>`).join('')}</ul>`;
-    overlay.fx.setReady(egg.ready);
-  } else if (overlay.mode === 'pet') {
-    const pet = s.pets.find(p => p.id === overlay.id);
-    tip.innerHTML = `<strong>${esc(pet.nickname)}</strong> <span class="muted">${esc(pet.type)} · ${esc(pet.rarity)}</span>
-      <div>Level ${pet.level} · ${pet.totalXp} XP · <span class="tag">${esc(pet.personality)}</span></div>
-      <div class="muted">Likes ${pet.likes.map(esc).join(', ')}</div>`;
+    panel.innerHTML = egg.ready
+      ? `<strong>${esc(def.name)}</strong> · ${egg.done} / ${egg.total}<div>Something is stirring inside…</div>
+         <button class="btn hatch-btn" id="hatch-btn">Hatch</button>`
+      : `<strong>${esc(def.name)}</strong> · ${egg.done} / ${egg.total}
+         <div class="muted">Do these around the site to hatch it:</div>
+         <ul>${def.hatch.actions.map(a => `<li class="${egg.doneKeys.includes(a) ? 'done' : ''}">${esc(catalog.actions[a])}</li>`).join('')}</ul>`;
+    const btn = document.getElementById('hatch-btn');
+    if (btn) btn.onclick = e => { e.stopPropagation(); hatch(egg); };
+  } else if (s.activeKind === 'pet') {
+    const pet = s.pets.find(p => p.id === s.activeId);
+    panel.innerHTML = `<strong>${esc(pet.nickname)}</strong> <span class="muted">${esc(pet.type)} · ${esc(pet.rarity)}</span>
+      <div>Level ${pet.level} · ${pet.totalXp} XP</div><div class="xpbar"><i style="width:${Math.round(pet.levelProgress * 100)}%"></i></div>
+      <div style="margin-top:6px;"><a href="#" id="panel-collection" style="color:var(--gold-light);">Open your Collection</a></div>`;
+    document.getElementById('panel-collection').onclick = e => { e.preventDefault(); e.stopPropagation(); goTab('collection'); };
   }
 }
 
-async function hatchFromOverlay() {
-  if (hatching || overlay.mode !== 'egg') return;
-  const egg = api.getState().eggs.find(e => e.id === overlay.id);
-  if (!egg.ready) return overlay.fx.checkOff(egg.done, egg.total);
+/* ---------- 5. hatching (FLOW.md §5) ---------- */
+async function hatch(egg) {
+  if (hatching) return;
   const pet = attempt(() => api.hatchPet(egg.id));
   if (!pet) return;
   hatching = true;
-  document.getElementById('tip').innerHTML = '';
-  await overlay.fx.hatch({ petSrc: petArt(pet), petName: pet.nickname });
-  await new Promise(r => setTimeout(r, 1400 * EggFx.speed));
-  hatching = false;
-  renderNav();
-  renderMain();
-  renderOverlay(true);
-}
-
-/* ---------- buying ---------- */
-async function buyItem(id) {
-  const item = api.getShopItems().find(i => i.id === id);
-  const egg = catalog.eggs[id];
-  const bought = await ShopFlow.purchase({
-    item: { name: item.name, image: egg ? eggArt(id) : '../' + item.image_url, cost: item.cost },
-    gold: api.getState().gold,
-    buy: async () => {
-      api.purchaseShopItem(id);
-      renderNav();
-      renderMain();
-      renderOverlay();
-    },
-    message: `The ${item.name} has been added to your collection.`,
-    note: egg ? `It's in the corner of your screen. Do ${egg.hatch.distinct_actions} things around the site to hatch it.` : '',
-    actions: [{ label: 'View collection', onClick: () => goTab('collection') }],
+  if (overlay.stopIdle) overlay.stopIdle();
+  const box = document.getElementById('overlay');
+  box.classList.remove('pinned');
+  const from = document.getElementById('companion');
+  const show = await EggFx.hatchAtCenter({ fromEl: from, eggSrc: eggArt(egg.eggKey), petSrc: petArt(pet) });
+  box.innerHTML = '';
+  await ShopFlow.celebrate({
+    item: { name: pet.nickname, image: petArt(pet) },
+    message: `${pet.nickname} has been added to your collection.`,
+    note: `${pet.nickname} is now your active companion.`,
   });
-  if (bought) renderMain();
+  await show.close();
+  hatching = false;
+  refresh();
+  renderOverlay(true);
 }
 
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
+  if (!e.target.closest('.overlay')) document.getElementById('overlay').classList.remove('pinned');
   const t = e.target.closest('button, [data-open]');
-  if (!t) return;
+  if (!t || t.closest('.overlay')) return;
   const d = t.dataset;
   if (d.tab) goTab(d.tab);
   else if (d.action) doAction(d.action);
   else if (d.game) playMinigame(d.game === 'win');
-  else if (d.buy) buyItem(d.buy); else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
+  else if (d.buy) buyItem(d.buy);
+  else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
   else if (d.open) { openPetId = d.open; renderMain(); }
-  else if (d.activate) { api.setActivePet(d.activate); renderMain(); renderOverlay(); }
+  else if (d.activate) { api.setActive(d.activate); renderMain(); renderOverlay(); }
   else if (d.rename) { if (attempt(() => api.renamePet(d.rename, document.getElementById('nick').value))) { renderMain(); renderOverlay(true); } }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.setting;
+  if (!k) return;
+  if (k === 'active') api.setActive(e.target.value);
+  else api.setPrefs({ [k]: k === 'corner' ? e.target.value : e.target.checked });
+  renderMain();
+  renderOverlay();
 });
 
 const devPanel = document.getElementById('dev');
@@ -385,13 +474,15 @@ devPanel.open = pref('dev-open', '1') === '1';
 devPanel.addEventListener('toggle', () => setPref('dev-open', devPanel.open ? '1' : '0'));
 document.getElementById('dev-gold').onclick = () => { api.dev.addGold(1000); renderNav(); renderMain(); };
 document.getElementById('dev-actions').onclick = () => {
-  const keys = Object.keys(catalog.actions);
-  keys.forEach((key, i) => setTimeout(() => doAction(key), i * 450 * EggFx.speed));
+  Object.keys(catalog.actions).forEach((key, i) => setTimeout(() => doAction(key), i * 450 * EggFx.speed));
 };
 document.getElementById('dev-reset').onclick = () => {
-  api.dev.reset(); openPetId = null; tab = 'calendar'; overlay = { mode: null, id: null, fx: null };
-  renderNav(); renderMain(); renderOverlay(true);
+  api.dev.reset(); openPetId = null; tab = 'calendar';
+  refresh(); renderOverlay(true);
 };
+const setFast = on => { EggFx.idleRange = on ? [2000, 4000] : [12000, 20000]; setPref('fast-idle', on ? '1' : '0'); renderOverlay(true); };
+document.getElementById('dev-fast').checked = pref('fast-idle', '0') === '1';
+document.getElementById('dev-fast').onchange = e => setFast(e.target.checked);
 document.getElementById('dev-slow').onchange = e => { EggFx.speed = e.target.checked ? 3 : 1; };
 document.getElementById('dev-sound').onchange = e => { EggFx.sound = ShopFlow.sound = e.target.checked; };
 document.getElementById('dev-size').value = String(size);
@@ -402,8 +493,8 @@ PetApiMock.loadCatalog('').then(c => {
   let storage = null;
   try { storage = window.localStorage; } catch (e) {}
   api = PetApiMock.createPetApi({ ...catalog, items: SAMPLE_ITEMS }, { storage });
-  renderNav();
-  renderMain();
+  if (pref('fast-idle', '0') === '1') EggFx.idleRange = [2000, 4000];
+  refresh();
   renderOverlay(true);
 }).catch(e => {
   document.getElementById('main').innerHTML = `<h1>Couldn't load the pets</h1><p class="muted">${esc(e.message)}</p>

@@ -1,6 +1,6 @@
 # Companion flow
 
-How a member meets, hatches and keeps a pet companion. Status: **agreed 2026-10-01**, not built yet. The sandbox (`pets/sandbox.html`) still follows an earlier version.
+How a member meets, hatches and keeps a pet companion. Status: **agreed 2026-10-01, built in mock mode**: try it in `pets/sandbox.html`. Rules live in `helpers/pet-api-mock.js`, with tests in `tests/pet-api-mock.test.mjs`.
 
 ## Rules
 

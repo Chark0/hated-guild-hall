@@ -96,6 +96,7 @@ test('minigames pay 13 XP for a win and 5 for a loss to the active pet, and leve
   assert.equal(result.pet.totalXp, 70);
   assert.equal(result.pet.level, 2);
   assert.ok(Math.abs(result.pet.levelProgress - 0.1) < 1e-9);
+  assert.deepEqual([result.pet.levelXp, result.pet.levelXpNeeded], [10, 100]); // shown as "10 / 100 XP" on hover
 });
 
 test('XP goes only to the active pet, and nowhere without one', () => {
@@ -120,6 +121,7 @@ test('at the hidden cap the bar stays full and XP keeps banking', () => {
   let result;
   for (let i = 0; i < 20; i++) result = api.awardPetXp(true); // 260 XP, cap at 160
   assert.deepEqual([result.pet.level, result.pet.totalXp, result.pet.levelProgress], [3, 260, 1]);
+  assert.equal(result.pet.levelXpNeeded, null); // no next level to show
 });
 
 test('nicknames are trimmed and limited to 24 characters', () => {

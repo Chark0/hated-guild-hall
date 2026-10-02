@@ -70,8 +70,10 @@
       const step = egg.xp_curve[level - 1];
       return {
         ...clone(pet), ...traits, nickname: pet.nickname, level,
-        // Progress toward the next level; a pet at the hidden cap shows a full bar.
+        // Progress toward the next level. At the hidden cap the bar stays full and levelXpNeeded is null.
         levelProgress: step ? (pet.totalXp - floor) / step : 1,
+        levelXp: pet.totalXp - floor,
+        levelXpNeeded: step || null,
         active: pet.id === state.activeId,
       };
     }

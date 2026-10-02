@@ -50,8 +50,13 @@
   .pet-row .grow{ flex:1; min-width:0; }
   .tag{ display:inline-block; font-size:12px; padding:0 7px; border-radius:10px; border:1px solid var(--divider-strong); color:var(--muted); margin-right:4px; }
   .tag.active{ color:#1a1408; background:var(--gold); border-color:var(--gold); }
-  .xpbar{ height:6px; background:rgba(0,0,0,.4); border-radius:3px; overflow:hidden; margin-top:4px; max-width:220px; }
+  .xpbar{ position:relative; height:6px; background:rgba(0,0,0,.4); border-radius:3px; overflow:hidden; margin-top:4px; max-width:220px; transition:height .15s ease-out; }
   .xpbar i{ display:block; height:100%; background:linear-gradient(90deg, #a97832, #f0c86e); }
+  /* hovering the bar shows the fraction across it */
+  .xpbar:hover{ height:16px; }
+  .xpbar::after{ content:attr(data-xp); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:nowrap;
+    font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000, 0 0 3px #000; opacity:0; transition:opacity .15s; }
+  .xpbar:hover::after{ opacity:1; }
   .bubbles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px; }
   .bubble{ text-align:center; cursor:pointer; border:1px solid transparent; border-radius:6px; padding:8px; }
   .bubble .round{ width:84px; height:84px; margin:0 auto 6px; border-radius:50%; background:radial-gradient(circle, var(--bg-card), var(--bg-input)); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--divider-strong); }
@@ -72,7 +77,7 @@
   .overlay[data-corner=top-left]{ left:20px; top:150px; }
   .companion{ cursor:pointer; text-align:center; }
   .panel{ position:absolute; width:270px; background:var(--bg-secondary); border:1px solid var(--divider-strong); border-radius:4px; padding:10px 12px; font-size:13px; display:none; box-shadow:0 4px 14px rgba(0,0,0,.5); }
-  .overlay:hover .panel, .overlay.pinned .panel{ display:block; }
+  .overlay.pinned .panel{ display:block; }
   .overlay[data-corner^=bottom] .panel{ bottom:100%; margin-bottom:8px; }
   .overlay[data-corner^=top] .panel{ top:100%; margin-top:8px; }
   .overlay[data-corner$=right] .panel{ right:0; }
@@ -149,6 +154,8 @@ let size = +pref('overlay-size', 96);
 const eggArt = key => `eggs/${key}/${catalog.eggs[key].animations.idle.src}`;
 const petArt = pet => `monsters/${pet.monsterKey}/${catalog.monsters[pet.monsterKey].animations.idle.src}`;
 const eggName = e => catalog.eggs[e.eggKey].name;
+// At the hidden cap there's no next level, so the hover shows total XP instead of a fraction.
+const xpBar = p => `<div class="xpbar" data-xp="${p.levelXpNeeded ? `${p.levelXp} / ${p.levelXpNeeded} XP` : `${p.totalXp} XP`}"><i style="width:${Math.round(p.levelProgress * 100)}%"></i></div>`;
 
 function toast(message, ok = false) {
   const t = document.createElement('div');
@@ -324,7 +331,7 @@ function renderStable(s) {
           <div><strong>${esc(p.nickname)}</strong> ${p.active ? '<span class="tag active">Active</span>' : ''}</div>
           <div class="muted" style="font-size:13px;">${typeLine(p)} · <span class="tag">${esc(p.personality)}</span></div>
           <div style="font-size:12px;">Level ${p.level} <span class="muted">· ${p.totalXp} XP</span></div>
-          <div class="xpbar"><i style="width:${Math.round(p.levelProgress * 100)}%"></i></div>
+          ${xpBar(p)}
         </div>
       </div>`).join('')
     : `<div class="bubbles">${pets.map(p => `
@@ -348,7 +355,7 @@ function renderStable(s) {
           <div>Dislikes: ${detail.dislikes.map(esc).join(', ')}</div>
           <div class="muted" style="font-size:13px; margin-top:6px;">From the ${esc(catalog.eggs[detail.eggKey].name)} · hatched ${new Date(detail.hatchedAt).toLocaleString()}</div>
           <div style="margin-top:6px;">Level ${detail.level} · ${detail.totalXp} XP</div>
-          <div class="xpbar"><i style="width:${Math.round(detail.levelProgress * 100)}%"></i></div>
+          ${xpBar(detail)}
           <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
             <input id="nick" maxlength="${PetApiMock.NICKNAME_MAX}" value="${esc(detail.nickname)}">
             <button class="btn secondary" data-rename="${detail.id}">Rename</button>
@@ -384,12 +391,12 @@ function renderOverlay(force = false) {
     slot.onmouseenter = () => overlay.fx.wobble();
   } else {
     slot.innerHTML = `<div class="pet-ov"><img src="${petArt(pet)}" alt=""><div class="lvl">${esc(pet.nickname)} · Lv ${pet.level}</div>
-      <div class="xpbar"><i style="width:${Math.round(pet.levelProgress * 100)}%"></i></div></div>`;
+      ${xpBar(pet)}</div>`;
     const img = slot.querySelector('img');
     overlay.stopIdle = EggFx.every(() => EggFx.rock(img));
     slot.onmouseenter = () => EggFx.rock(img);
   }
-  // Click pins the panel open (and is how touch screens open it); hover opens it too, via CSS.
+  // Hover only wobbles or rocks; a click opens the panel (and closes it again).
   slot.onclick = e => {
     e.stopPropagation();
     box.classList.toggle('pinned');
@@ -416,7 +423,7 @@ function renderPanel() {
   } else if (s.activeKind === 'pet') {
     const pet = s.pets.find(p => p.id === s.activeId);
     panel.innerHTML = `<strong>${esc(pet.nickname)}</strong> <span class="muted">${esc(pet.type)} · ${esc(pet.rarity)}</span>
-      <div>Level ${pet.level} · ${pet.totalXp} XP</div><div class="xpbar"><i style="width:${Math.round(pet.levelProgress * 100)}%"></i></div>
+      <div>Level ${pet.level} · ${pet.totalXp} XP</div>${xpBar(pet)}
       <div style="margin-top:6px;"><a href="#" id="panel-collection" style="color:var(--gold-light);">Open your Collection</a></div>`;
     document.getElementById('panel-collection').onclick = e => { e.preventDefault(); e.stopPropagation(); goTab('collection'); };
   }

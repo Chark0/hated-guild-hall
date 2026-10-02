@@ -29,13 +29,14 @@ Shown once, after the celebration for a member's first egg.
 ## 3. Egg in the corner
 
 - **Idle:** one wobble at a random interval of 12–20 seconds.
-- **Hover or click:** a wobble, and the progress panel opens: the hatch checklist with "n / total". On touch screens, a tap opens it.
+- **Hover:** a wobble, nothing else.
+- **Click (or tap):** a wobble, and the progress panel opens: the hatch checklist with "n / total". Another click, or a click anywhere else, closes it.
 - **Check-off:** a wobble and a floating "n / total" each time an action is ticked off.
 
 ## 4. Ready to hatch
 
 - When the last action is done, a "!" alert badge pops onto the egg. Idle wobbles carry on, and nothing hatches by itself.
-- The panel's checklist is replaced by a **Hatch** button, so hatching happens only when the member chooses to be there for it.
+- Clicking the egg opens the panel with a **Hatch** button instead of the checklist, so hatching happens only when the member chooses to be there for it.
 
 ## 5. Hatch
 
@@ -49,7 +50,8 @@ Shown once, after the celebration for a member's first egg.
 ## 6. Pet in the corner
 
 - No animation art for now. The idle is a gentle rock: a small tilt clockwise, then counter-clockwise, every 12–20 seconds.
-- Hover or click rocks it and opens its panel: nickname, level with an XP bar, and a link to the Collection.
+- Hover rocks it, nothing else. A click rocks it and opens its panel: nickname, level with an XP bar, and a link to the Collection.
+- Hovering any XP bar (in the corner, the panel or the Collection) grows it slightly and shows the fraction across it, such as "65 / 100 XP", in light bold text. At the hidden cap it shows total XP instead.
 - Minigame XP floats "+13 XP", or "Level 2!" on a level-up.
 
 ## Decisions
@@ -57,3 +59,4 @@ Shown once, after the celebration for a member's first egg.
 - **2026-10-01:** One "Always make new companions active" setting. It skips the activate prompt, which otherwise appears for every new egg.
 - **2026-10-01:** A hatched pet always takes over the egg's active slot. Hatching never prompts.
 - **2026-10-01:** Overlay size isn't a member setting for now.
+- **2026-10-02:** Panels open on click only, and hover just wobbles or rocks. A hover-opened panel closed as the mouse moved to its Hatch button, and a quieter hover looks better.

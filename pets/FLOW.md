@@ -14,6 +14,7 @@ How a member meets, hatches and keeps a pet companion. Status: **agreed 2026-10-
 
 Shop → Redeem → confirm the spend → unlock celebration (the site-standard flow for any Shop item).
 
+- **Proposed, for review: hidden Pet Eggs section.** The Shop's Pet Eggs section starts hidden. At the bottom of the Shop, a line reads "Find out how to get more gold" next to a button styled like a sketchy payment app. Clicking it reveals the eggs. The logo must be our own made-up parody, not any real app's name, colors or mark. Open: does the reveal stick once found (saved per member), or reset each visit?
 - **No active companion yet:** the egg becomes active by itself.
 - **Already has one, setting off:** the celebration asks "Make the Curious Egg your active companion?" with Yes and Not now. Small print: *Only your active companion can hatch or earn XP.* Plus the "Always make new companions active" checkbox.
 - **Already has one, setting on:** the egg becomes active with no prompt. The celebration says so.
@@ -69,12 +70,11 @@ The site has no sounds today, so this sets the standard. A shared helper (`pets/
 | Easter egg: food thrown across the screen | A short whoosh | Site standard |
 
 - **Per-monster call (optional):** `sounds.call` in monster.json (`src`, optional `volume` and `source`), under 100 KB. It's set while making the monster with `new-pet-monster`. A monster without one plays no call. A shared folder of sounds to pick from may come later.
-- **Sourcing:** Wowhead NPC pages list each creature's sounds as `.ogg` files, the same way they expose model renders. It's Blizzard IP, the same caveat as the art.
+- **Sourcing:** Wowhead NPC pages list each creature's sounds as `.ogg` files, the same way they expose model renders. It's Blizzard IP, the same caveat as the art. The Baby's call is "PetGorillaC" (1.3 s) from the [Baby Gorilla](https://www.wowhead.com/npc=269986/baby-gorilla) page, which uses the same model.
 
 Open questions:
 - [ ] Pet sounds on or off by default? (Proposed: on, at a quiet volume.)
 - [ ] Site-standard sounds: generated in code, as the sandbox does now (no files), or real audio files, such as WoW UI sounds?
-- [ ] For the Baby's call: which Wowhead NPC page is it? I only have its model's display ID (21362).
 
 ## 8. Easter egg: thrown food
 
@@ -94,3 +94,4 @@ Now and then the active pet "throws" something across the screen. A monster opts
 - **2026-10-02:** All companion sounds sit behind one **Pet sounds** setting that members can turn off.
 - **2026-10-02:** A monster's call is optional and chosen in the `new-pet-monster` skill; no call means no sound.
 - **2026-10-02:** No dropdown for the active companion; it got unwieldy with many pets. Make it active from the pet's card or the egg's row in the Collection.
+- **2026-10-02:** The Collection's pet views are List and Grid ("Grid" replaced "Bubbles", a more common term).

@@ -45,7 +45,7 @@
   .view-toggle button{ background:transparent; border:0; color:var(--muted); padding:5px 12px; }
   .view-toggle button.on{ background:rgba(207,154,68,0.16); color:var(--gold-light); }
   .pet-row{ display:flex; gap:14px; align-items:center; padding:10px; border:1px solid var(--divider); border-radius:4px; margin-bottom:8px; cursor:pointer; background:var(--bg-secondary); }
-  .pet-row:hover, .bubble:hover{ border-color:var(--divider-strong); }
+  .pet-row:hover, .grid-cell:hover{ border-color:var(--divider-strong); }
   .pet-row img{ width:56px; height:56px; object-fit:contain; }
   .pet-row .grow{ flex:1; min-width:0; }
   .tag{ display:inline-block; font-size:12px; padding:0 7px; border-radius:10px; border:1px solid var(--divider-strong); color:var(--muted); margin-right:4px; }
@@ -57,11 +57,11 @@
   .xpbar::after{ content:attr(data-xp); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:nowrap;
     font-size:11px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000, 0 0 3px #000; opacity:0; transition:opacity .15s; }
   .xpbar:hover::after{ opacity:1; }
-  .bubbles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px; }
-  .bubble{ text-align:center; cursor:pointer; border:1px solid transparent; border-radius:6px; padding:8px; }
-  .bubble .round{ width:84px; height:84px; margin:0 auto 6px; border-radius:50%; background:radial-gradient(circle, var(--bg-card), var(--bg-input)); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--divider-strong); }
-  .bubble.active .round{ border-color:var(--gold); box-shadow:0 0 12px rgba(240,200,110,.5); }
-  .bubble img{ width:76px; height:76px; object-fit:contain; }
+  .pet-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px; }
+  .grid-cell{ text-align:center; cursor:pointer; border:1px solid transparent; border-radius:6px; padding:8px; }
+  .grid-cell .round{ width:84px; height:84px; margin:0 auto 6px; border-radius:50%; background:radial-gradient(circle, var(--bg-card), var(--bg-input)); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--divider-strong); }
+  .grid-cell.active .round{ border-color:var(--gold); box-shadow:0 0 12px rgba(240,200,110,.5); }
+  .grid-cell img{ width:76px; height:76px; object-fit:contain; }
   .details{ border:1px solid var(--divider-strong); border-radius:4px; padding:16px; margin-top:14px; background:var(--bg-secondary); display:flex; gap:18px; flex-wrap:wrap; }
   .details img{ width:120px; height:120px; object-fit:contain; }
   .details input{ background:var(--bg-input); color:var(--text); border:1px solid var(--divider-strong); border-radius:3px; padding:6px 8px; width:200px; }
@@ -150,7 +150,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const pref = (key, fallback) => { try { return localStorage.getItem('pets-sandbox-' + key) ?? fallback; } catch (e) { return fallback; } };
 const setPref = (key, value) => { try { localStorage.setItem('pets-sandbox-' + key, value); } catch (e) {} };
 
-let catalog, api, tab = 'calendar', stableView = pref('stable-view', 'list'), openPetId = null;
+// 'bubble' is the grid view's old name in saved sandbox state.
+let catalog, api, tab = 'calendar', stableView = pref('stable-view', 'list').replace('bubble', 'grid'), openPetId = null;
 let overlay = { key: null, fx: null, stopIdle: null }, hatching = false;
 let size = +pref('overlay-size', 96);
 
@@ -349,15 +350,15 @@ function renderStable(s) {
           ${xpBar(p)}
         </div>
       </div>`).join('')
-    : `<div class="bubbles">${pets.map(p => `
-      <div class="bubble ${p.active ? 'active' : ''}" data-open="${p.id}">
+    : `<div class="pet-grid">${pets.map(p => `
+      <div class="grid-cell ${p.active ? 'active' : ''}" data-open="${p.id}">
         <div class="round"><img src="${petArt(p)}" alt=""></div>
         <div><strong>${esc(p.nickname)}</strong></div>
         <div class="muted" style="font-size:12px;">Level ${p.level}</div>
       </div>`).join('')}</div>`;
   return `<h2>Pets</h2>
     <div style="display:flex; align-items:center; gap:12px;"><span class="muted">${pets.length} pet${pets.length === 1 ? '' : 's'}</span>
-      <span class="view-toggle"><button data-view="list" class="${stableView === 'list' ? 'on' : ''}">List</button><button data-view="bubble" class="${stableView === 'bubble' ? 'on' : ''}">Bubbles</button></span></div>
+      <span class="view-toggle"><button data-view="list" class="${stableView === 'list' ? 'on' : ''}">List</button><button data-view="grid" class="${stableView === 'grid' ? 'on' : ''}">Grid</button></span></div>
     <div style="margin-top:12px;">${list}</div>
     ${detail ? `
       <div class="details">

@@ -28,5 +28,12 @@
     {
       "emoji": "🥕"
     }
-  ]
+  ],
+  "sounds": {
+    "call": {
+      "src": "assets/call.ogg",
+      "volume": 0.6,
+      "source": "https://www.wowhead.com/npc=269986/baby-gorilla (PetGorillaC, sound 558158)"
+    }
+  }
 }

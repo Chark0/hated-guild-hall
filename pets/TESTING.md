@@ -35,9 +35,9 @@ Follows [FLOW.md](FLOW.md). Tick as you go.
 - [ ] **Hatch (§5):** the egg moves to the center, wobbles twice, cracks, and a white flash reveals the Baby; the popup has only Nice!.
 - [ ] **Pet in the corner (§6):** hover only rocks it; a click opens its panel; minigame wins float "+13 XP"; hovering an XP bar shows "n / 100 XP".
 - [ ] **Second egg:** buy another → the popup asks "Make it your active companion?" with the "Always…" checkbox; Not now keeps the pet active and the egg shows as paused in the Collection.
-- [ ] **Collection:** pets in list and bubble views; a pet's card renames it (24 characters max) and has Make active; an egg row has Make active.
+- [ ] **Collection:** pets in list and grid views; a pet's card renames it (24 characters max) and has Make active; an egg row has Make active.
 - [ ] **Companion settings:** corner, Show on every page (hiding keeps the companion active), Pet sounds, Always make new companions active.
-- [ ] **Sound (§7):** with Pet sounds on, hear the unlock chime, ticks, the hatch crack and fanfare, and the throw whoosh; turning it off silences all of them.
+- [ ] **Sound (§7):** with Pet sounds on, hear the unlock chime, ticks, the hatch crack and fanfare, the Baby's gorilla call (after hatching, on click at most every 3 s, and on level-up) and the throw whoosh; turning it off silences all of them.
 - [ ] **Easter egg (§8):** with the Baby active, Throw now sends a 🍌 or 🥕 across the page without blocking clicks.
 - [ ] **Other Shop items:** buying Flame or Shadow uses the same confirm and celebration, and they show under Cosmetics.
 
@@ -49,4 +49,4 @@ Two quick looks at a single egg:
 
 - The real backend doesn't exist yet; see [BACKEND.md](BACKEND.md).
 - Nothing is wired into `index.html` yet.
-- Two FLOW.md §7 questions are open: whether Pet sounds is on by default, and whether site sounds stay generated in code.
+- Open in FLOW.md: whether Pet sounds is on by default, whether site sounds stay generated in code, and the proposed hidden Pet Eggs section.

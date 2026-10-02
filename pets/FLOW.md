@@ -14,7 +14,7 @@ How a member meets, hatches and keeps a pet companion. Status: **agreed 2026-10-
 
 Shop → Redeem → confirm the spend → unlock celebration (the site-standard flow for any Shop item).
 
-- **Hidden Pet Eggs section:** the Shop's Pet Eggs section starts hidden. At the bottom of the Shop, "Find out how to get more gold" sits next to a joke button for a made-up payment app, **GoldBux** ("★ 100% legit ★", gaudy neon). Clicking it plays the chime and reveals the eggs. The reveal sticks for that member (`pet_prefs.eggShopFound`). GoldBux is our own invention: never use a real app's name, colors or logo.
+- **Hidden Pet Eggs section:** the Shop's Pet Eggs section starts hidden. At the bottom of the Shop, "Find out how to get more gold" sits next to a joke button for a made-up payment app, **GBUX** ("★ 100% legit ★", gaudy neon, upright). Hovering it shows a plain little tooltip, styled as if a developer forgot to remove it: "click to link browser's stored credit card". Nothing is linked or collected; clicking just plays the chime and reveals the eggs. The reveal sticks for that member (`pet_prefs.eggShopFound`). GBUX is our own invention: never use a real app's name, colors or logo.
 - **No active companion yet:** the egg becomes active by itself.
 - **Already has one, setting off:** the celebration asks "Make the Curious Egg your active companion?" with Yes and Not now. Small print: *Only your active companion can hatch or earn XP.* Plus the "Always make new companions active" checkbox.
 - **Already has one, setting on:** the egg becomes active with no prompt. The celebration says so.
@@ -107,4 +107,4 @@ A monster can have alternate art, called skins. Hatching rolls the monster from 
 - **2026-10-02:** No dropdown for the active companion; it got unwieldy with many pets. Make it active from the pet's card or the egg's row in the Collection.
 - **2026-10-02:** The Collection's pet views are List and Grid ("Grid" replaced "Bubbles", a more common term).
 - **2026-10-02:** Alternate monster art is called skins, rolled at hatch, with no visible sign that a pet has one.
-- **2026-10-02:** The Pet Eggs section is hidden behind the GoldBux joke button, and stays revealed once found (assumed; easy to switch to resetting each visit).
+- **2026-10-02:** The Pet Eggs section is hidden behind the GBUX joke button, and stays revealed once found (assumed; easy to switch to resetting each visit).

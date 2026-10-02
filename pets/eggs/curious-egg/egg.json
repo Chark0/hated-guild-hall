@@ -2,7 +2,7 @@
   "key": "curious-egg",
   "name": "Curious Egg",
   "description": "A strange egg with some heft to it.",
-  "price": 666,
+  "price": 999,
   "animations": {
     "idle": {
       "src": "assets/idle.webp",

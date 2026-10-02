@@ -27,7 +27,7 @@ These cover the mock's rules (the spec for the real RPCs), pet generation, the t
 
 Follows [FLOW.md](FLOW.md). Tick as you go.
 
-- [ ] **Hidden eggs (§1):** the Shop shows no Pet Eggs until you click GoldBux at the bottom; then they appear and stay after a reload.
+- [ ] **Hidden eggs (§1):** the Shop shows no Pet Eggs until you click GBUX at the bottom (hovering it shows the joke "credit card" tooltip); then they appear and stay after a reload.
 - [ ] **Buy (§1):** Shop → Redeem on the Curious Egg → the confirm shows your gold before and after → the celebration says it's now your active companion.
 - [ ] **Cancel:** Redeem → Cancel, Escape or a click outside leaves your gold unchanged.
 - [ ] **First-time setup (§2):** after the first egg, "Meet your companion" appears; changing the corner moves the egg straight away.

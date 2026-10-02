@@ -37,12 +37,16 @@
   .shop-card img{ width:100%; height:80px; object-fit:cover; border-radius:3px; margin-bottom:8px; }
   .shop-card-name{ font-weight:700; margin-bottom:6px; }
   .shop-card-desc{ font-size:13px; flex:1; margin-bottom:12px; color:var(--muted); }
-  /* the hidden Pet Eggs section's joke button (FLOW.md §1); a made-up brand, not any real payment app */
+  /* the hidden Pet Eggs section's joke button, GBUX (FLOW.md §1); a made-up brand, not any real payment app */
   .more-gold{ margin-top:34px; padding-top:16px; border-top:1px solid var(--divider); display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; font-size:13px; color:var(--faint); }
   .goldbux{ display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 6px; border-radius:22px; border:2px solid #39ff88;
     background:linear-gradient(135deg, #2b0057, #7a00c8 55%, #ff2bd6); color:#eaffd9; font:900 15px/1 system-ui, sans-serif; letter-spacing:.5px;
-    box-shadow:0 0 10px rgba(57,255,136,.55), inset 0 0 8px rgba(255,255,255,.25); text-shadow:0 0 6px #39ff88; transform:rotate(-2deg); }
-  .goldbux:hover{ transform:rotate(1deg) scale(1.05); }
+    box-shadow:0 0 10px rgba(57,255,136,.55), inset 0 0 8px rgba(255,255,255,.25); text-shadow:0 0 6px #39ff88; }
+  /* the joke tooltip: plain, unstyled-looking text, as if a developer forgot to remove it */
+  .goldbux-wrap{ position:relative; display:inline-block; }
+  .goldbux-tip{ position:absolute; left:50%; top:100%; margin-top:6px; transform:translateX(-50%); white-space:nowrap;
+    font:11px/1.3 Arial, sans-serif; color:#000; background:#fff; border:1px solid #767676; padding:1px 4px; display:none; }
+  .goldbux-wrap:hover .goldbux-tip{ display:block; }
   .goldbux .coin{ width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff8b0, #ffcc00 45%, #b88600);
     color:#5a3c00; display:flex; align-items:center; justify-content:center; font-size:17px; text-shadow:none; box-shadow:0 0 6px #ffcc00; }
   .goldbux small{ display:block; font-size:9px; font-weight:700; color:#39ff88; letter-spacing:1px; margin-top:2px; }
@@ -307,7 +311,8 @@ function renderMain() {
     main.innerHTML = `<h1>Shop</h1><p class="muted">Stand-in for the Shop modal. Redeem asks to confirm, then celebrates the unlock.</p>
       <h2>Name Customizations</h2><div class="shop-grid">${items.filter(i => i.category !== 'pet_egg').map(card).join('')}</div>
       ${found ? eggs : `<div class="more-gold"><span>Find out how to get more gold</span>
-        <button class="goldbux" data-reveal-eggs><span class="coin">$</span><span>GoldBux<small>★ 100% LEGIT ★</small></span></button></div>`}`;
+        <span class="goldbux-wrap"><button class="goldbux" data-reveal-eggs><span class="coin">$</span><span>GBUX<small>★ 100% LEGIT ★</small></span></button>
+        <span class="goldbux-tip" aria-hidden="true">click to link browser's stored credit card</span></span></div>`}`;
     if (justRevealed) document.getElementById('pet-eggs').scrollIntoView({ behavior: 'smooth', block: 'start' });
     justRevealed = false;
   } else if (tab === 'collection') {

@@ -35,7 +35,7 @@ pets/eggs/index.json              ← append "<egg-key>"; the sandbox and Shop o
 
 List the egg art already in the repo (`pets/eggs/*/assets/idle.*`), then ask:
 1. Where does this egg's art come from? [a recolored copy of the most recent egg]
-    - New art, reuse another egg's as it is, or a **recolored copy (usual)**. Follow **Getting art** in `pets/README.md`. For a copy, show the hue sheet with the Read tool and let the user pick.
+    - New art, reuse another egg's as it is, or a **recolored copy (usual)**. Follow **Getting art** in `pets/README.md`; for new art from Wowhead, use `pets/helpers/wowhead.py`. For a copy, show the hue sheet with the Read tool and let the user pick.
 2. Shop card: the standard banner (the egg's art on the site's warm brown-and-gold glow), or a custom background image? [standard]
 
 The Shop shows each egg as a card with an image strip 80px tall and 150–260px wide, cropped to fill. A square egg image would lose its top and bottom, so every egg needs a wide `shop_image`: 3:1, ideally 480×160, with the egg in the middle third. Run `python pets/helpers/make-shop-art.py <egg-key>`, adding `--bg <image>` for a custom background. It writes `assets/shop.webp` and sets `shop_image`. Look at the result with the Read tool. The card's text comes from step 1.

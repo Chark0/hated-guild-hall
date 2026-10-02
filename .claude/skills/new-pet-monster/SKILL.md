@@ -37,7 +37,7 @@ Create `pets/monsters/<key>/assets/` and copy `templates/monster.json` into `pet
 Follow **Getting art** in `pets/README.md`. List the monster art already in the repo, then ask:
 1. New art (a Wowhead link or a file), reuse another monster's art as it is, or a recolored copy? [new]
 2. Any states beyond `idle`, such as `happy`, `sleep` or `levelup`? [idle only]
-3. A call sound? It's optional [none]. It plays at hatch, on click and on level-up (FLOW.md §7). The NPC's Wowhead page lists its sounds as `.ogg` links on `wow.zamimg.com/sound-ids/…`; download one into `assets/call.ogg` (under 100 KB) and set `sounds.call`.
+3. A call sound? It's optional [none]. It plays at hatch, on click and on level-up (FLOW.md §7). `python pets/helpers/wowhead.py npc <id>` lists the creature's sounds, numbered; prefer one about 1–2 seconds long. Save it with `--sound <n> --out pets/monsters/<key>/assets/call.ogg` (under 100 KB) and set `sounds.call`, with the NPC's page as `source`.
 4. Does it throw anything across the screen now and then (the easter egg, FLOW.md §8)? List emoji or images [none]. The Baby throws 🍌 and 🥕.
 
 ## Step 4: Check

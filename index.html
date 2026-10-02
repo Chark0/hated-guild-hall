@@ -97,7 +97,7 @@
   .logout-link{ color:#dcb570; cursor:pointer; text-decoration:none; background:none; border:none; padding:0; font-size:12px; font-family:inherit; }
   .logout-link:hover{ text-decoration:underline; }
 
-  .main{ max-width:none; margin:0; margin-left:232px; padding:140px 0 32px 0; overflow:visible !important; width:calc(100% - 232px); }
+  .main{ max-width:none; margin:0; padding:140px 0 32px 0; overflow:visible !important; width:100%; }
   
   /* Per-page width customization - ALL REMOVED TO ALLOW FULL WIDTH */
   .eyebrow{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--blurple); margin-bottom:8px; }
@@ -1393,6 +1393,75 @@
     animation:fishJump 1.4s ease-out forwards;
   }
 
+  #gold-leaderboard-sidebar{
+    width:280px;
+    background:linear-gradient(180deg, rgba(40,32,20,0.9), rgba(25,18,10,0.95));
+    border:1px solid rgba(207,154,68,0.3);
+    border-radius:4px;
+    padding:16px;
+  }
+  .gold-leaderboard-widget{
+    padding:0;
+  }
+  .gold-leaderboard-widget-title{
+    font-size:14px; font-weight:800; color:#f0dfb4; margin-bottom:12px; text-align:center;
+  }
+  .gold-leaderboard-entries{
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .leaderboard-entry{
+    display:flex; align-items:center; gap:8px; padding:6px 8px;
+    background:rgba(0,0,0,0.3); border-radius:3px; border:1px solid rgba(207,154,68,0.15);
+  }
+  .leaderboard-rank{
+    font-size:11px; font-weight:700; color:#dcb570; min-width:24px; text-align:center;
+  }
+  .leaderboard-entry.rank-top-3{
+    position:relative;
+    overflow:hidden;
+    animation:metallicShimmer 7.7s ease-in-out infinite;
+    will-change:background-position,box-shadow;
+    transform:translateZ(0);
+    backface-visibility:hidden;
+  }
+  .leaderboard-entry.rank-top-3::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%);
+    animation:shimmerStreak 7.7s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes metallicShimmer{
+    0%{
+      background-position:-1000px 0;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 8px var(--entry-glow-1);
+    }
+    50%{
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 16px rgba(207,154,68,0.6);
+    }
+    100%{
+      background-position:1000px 0;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 8px var(--entry-glow-1);
+    }
+  }
+  @keyframes shimmerStreak{
+    0%{
+      transform:translateX(-100%) skewX(-20deg);
+      opacity:0;
+    }
+    50%{
+      opacity:1;
+    }
+    100%{
+      transform:translateX(100%) skewX(-20deg);
+      opacity:0;
+    }
+  }
+
   .blacksmith-forge{
     position:absolute; width:120px; height:120px; pointer-events:auto;
     animation:poolAppear 0.4s cubic-bezier(.3,1.5,.4,1) both;
@@ -1807,6 +1876,7 @@
     position: absolute !important;
     cursor: grab;
     user-select: none;
+    filter: drop-shadow(0 0 12px rgba(100, 180, 220, 0.25)) drop-shadow(0 0 24px rgba(100, 180, 220, 0.1));
   }
   .divider-line-container:active {
     cursor: grabbing;
@@ -1827,9 +1897,12 @@
     border: 1px solid rgba(207,154,68,0.4);
     border-radius: 3px;
     transition: background 0.2s, border-color 0.2s;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
+  }
+  .divider-line-container.unlocked .divider-resize-handle {
+    display: flex;
   }
   .divider-resize-handle:hover {
     background: rgba(207,154,68,0.35);
@@ -1843,11 +1916,6 @@
     border-radius: 2px;
   }
 
-  /* Golden glow for divider images */
-  #module-divider-line-horizontal img,
-  #module-divider-line-vertical img {
-    filter: drop-shadow(0 0 8px rgba(207,154,68,1)) drop-shadow(0 0 16px rgba(207,154,68,0.8)) drop-shadow(0 0 32px rgba(207,154,68,0.6)) drop-shadow(0 0 48px rgba(207,154,68,0.4));
-  }
 
   /* Trophy image resize handles */
   .trophy-image-resize-handle {
@@ -3414,19 +3482,14 @@ function stopSparkleSystem(){
 }
 function scheduleSparkle(){
   const delay = SPARKLE_MIN_MS + Math.random() * (SPARKLE_MAX_MS - SPARKLE_MIN_MS);
-  console.log('sparkle scheduled in', Math.round(delay/1000), 'seconds');
   __sparkleInterval = setTimeout(()=>{
     spawnSparkle();
     scheduleSparkle();
   }, delay);
 }
 function spawnSparkle(){
-  console.log('spawning sparkle');
   const layer = document.getElementById('sparkle-layer');
-  if(!layer) {
-    console.log('sparkle-layer not found!');
-    return;
-  }
+  if(!layer) return;
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'sparkle';
@@ -3440,11 +3503,9 @@ function spawnSparkle(){
     '<span class="sparkle-dot d1"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' + dotStar + '</svg></span>' +
     '<span class="sparkle-dot d2"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' + dotStar + '</svg></span>';
   el.addEventListener('click', ()=>{
-    console.log('sparkle clicked');
     claimSparkle(el);
   });
   layer.appendChild(el);
-  console.log('sparkle added to DOM');
   setTimeout(()=>{ if(el.parentNode) el.remove(); }, SPARKLE_LIFETIME_MS);
 }
 async function claimSparkle(el){
@@ -4559,7 +4620,6 @@ function syncTitlePositions(){
 
   // Only sync titles that don't have manually-set positions
   const titleBoxMap = {
-    'module-trophy-case-title': { box: 'wow-box-2', side: 'left' },
     'module-raid-roster-title': { box: 'wow-box-3', side: 'right' }
   };
 
@@ -6148,6 +6208,76 @@ function renderRosterGroups(){
   `;
 }
 
+/* ---- gold leaderboard widget ---- */
+function renderGoldLeaderboard(){
+  const profiles = Object.values(state.profilesById || {});
+  const withGold = profiles.filter(p => (p.gold_earned_total || 0) > 0).sort((a, b) => (b.gold_earned_total || 0) - (a.gold_earned_total || 0));
+
+  if(withGold.length === 0) return '<div class="gold-leaderboard-widget"><div class="gold-leaderboard-widget-title">Gold Leaderboard</div><p style="text-align:center; color:var(--text-muted); font-size:12px;">No earners yet</p></div>';
+
+  const entries = withGold.map((profile, idx) => {
+    const rank = idx + 1;
+    const customization = getUserNameCustomization(profile.id);
+    const slotClasses = [
+      customization.border,
+      customization.nameCustom
+    ].filter(Boolean).join(' ');
+
+    let bgGradient = '';
+    let boxShadow = '';
+    let rankSparkle = '';
+    let isTopRank = false;
+
+    if(rank === 1) {
+      bgGradient = 'linear-gradient(90deg, rgba(255,215,0,0.3) 0%, rgba(255,215,0,0.2) 25%, rgba(240,223,180,0.7) 50%, rgba(255,215,0,0.2) 75%, rgba(255,215,0,0.3) 100%)';
+      boxShadow = 'inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 8px rgba(255,215,0,0.2)';
+      rankSparkle = '#1';
+      isTopRank = true;
+    } else if(rank === 2) {
+      bgGradient = 'linear-gradient(90deg, rgba(192,192,192,0.3) 0%, rgba(192,192,192,0.2) 25%, rgba(240,240,240,0.7) 50%, rgba(192,192,192,0.2) 75%, rgba(192,192,192,0.3) 100%)';
+      boxShadow = 'inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 8px rgba(192,192,192,0.2)';
+      rankSparkle = '#2';
+      isTopRank = true;
+    } else if(rank === 3) {
+      bgGradient = 'linear-gradient(90deg, rgba(205,127,50,0.3) 0%, rgba(205,127,50,0.2) 25%, rgba(230,170,80,0.7) 50%, rgba(205,127,50,0.2) 75%, rgba(205,127,50,0.3) 100%)';
+      boxShadow = 'inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 8px rgba(205,127,50,0.2)';
+      rankSparkle = '#3';
+      isTopRank = true;
+    }
+
+    let animationDelay = '';
+    if(rank === 1) animationDelay = '0s';
+    else if(rank === 2) animationDelay = '1.5s';
+    else if(rank === 3) animationDelay = '3s';
+
+    const entryClass = isTopRank ? 'rank-top-3' : '';
+    const cssVars = isTopRank ? `--entry-glow-1:${boxShadow};` : '';
+    const bgStyle = isTopRank ? `background:${bgGradient}; background-size:200% 100%;` : `background-color:rgba(0,0,0,0.3);`;
+    const animDelay = isTopRank ? `animation-delay:${animationDelay};` : '';
+
+    return `
+      <div class="leaderboard-entry ${entryClass}" style="align-items:flex-start; gap:4px; ${bgStyle} padding:8px; border-radius:4px; box-shadow:${boxShadow}; ${cssVars} ${animDelay}">
+        <div class="leaderboard-rank" style="flex-shrink:0;">${rankSparkle || '#' + rank}</div>
+        <div style="flex:1; min-width:0;">
+          <div class="comp-slot ${slotClasses}" style="height:24px; display:flex; align-items:center; justify-content:center; padding:0 4px; font-size:10px; font-weight:600; overflow:hidden; text-overflow:ellipsis; position:relative;">
+            <span style="position:relative; z-index:100;">${esc(profile.character_name)}</span>
+          </div>
+          <div style="font-size:10px; color:#ffd700; font-weight:700; margin-top:2px; text-align:center;">💰 ${(profile.gold_earned_total || 0).toLocaleString()}g</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="gold-leaderboard-widget">
+      <div class="gold-leaderboard-widget-title">💰 Gold Leaderboard</div>
+      <div class="gold-leaderboard-entries">
+        ${entries}
+      </div>
+    </div>
+  `;
+}
+
 /* ---------------- news tab ---------------- */
 function renderNews(){
   const officer = testCanManage();
@@ -6157,13 +6287,11 @@ function renderNews(){
     <!-- Modules Container (everything positioned absolutely) -->
     <div id="layout-container" style="position:relative; width:100%; min-width:1700px; height:auto; min-height:2500px; overflow:visible; margin-top:24px; padding:40px 0;">
 
-      <!-- WOW-BOX 2: Trophy Case Frame -->
-      <div id="wow-box-2" class="wow-container ${testIsRaidLeader() ? 'unlocked' : ''}" style="top:540px; left:0; width:700px; height:300px; ${getLayoutStyleString('wow-box-2')}">
-        <img src="wow-frame-wide.jpg" alt="Frame" class="wow-frame-img">
-        <div class="wow-content"></div>
-        <div class="wow-resize-handle"></div>
-        <img src="trophy-coins-icon.png" alt="Coins" style="position:absolute; bottom:-40px; left:50%; transform:translateX(-50%); width:80px; height:80px; display:block;">
+      <!-- Gold Leaderboard Sidebar -->
+      <div id="gold-leaderboard-sidebar" style="position:absolute; left:0; top:0; width:280px; z-index:50;">
+        ${renderGoldLeaderboard()}
       </div>
+
 
       <!-- WOW-BOX 3: Raid Roster Frame -->
       <div id="wow-box-3" class="wow-container ${testIsRaidLeader() ? 'unlocked' : ''}" style="top:0; right:20px; width:calc(100% - 40px); max-width:920px; height:520px; ${getLayoutStyleString('wow-box-3')}">
@@ -6173,7 +6301,8 @@ function renderNews(){
         <img src="roster-gryphon-icon.png" alt="Gryphon" style="position:absolute; top:-40px; right:-20px; width:80px; height:80px; display:block;">
       </div>
 
-      <!-- TITLEPLATE FRAMES (positioned absolutely, draggable & resizable) -->
+
+      <!-- All Modules (positioned absolutely, independent of boxes) -->
 
       <!-- Titleplate 1 -->
       <div id="titleplate-1" class="titleplate-container ${testIsRaidLeader() ? 'unlocked' : ''}" style="top:100px; left:100px; width:600px; height:120px; ${getLayoutStyleString('titleplate-1')}">
@@ -6182,18 +6311,9 @@ function renderNews(){
         <div class="titleplate-resize-handle"></div>
       </div>
 
-      <!-- Titleplate 2 -->
-      <div id="titleplate-2" class="titleplate-container ${testIsRaidLeader() ? 'unlocked' : ''}" style="top:250px; left:100px; width:600px; height:120px; ${getLayoutStyleString('titleplate-2')}">
-        <img src="titleplate-frame.webp" alt="Frame" class="titleplate-frame-img">
-        <div class="titleplate-content"></div>
-        <div class="titleplate-resize-handle"></div>
-      </div>
-
-      <!-- All Modules (positioned absolutely, independent of boxes) -->
-
       <!-- Vertical Decorative Divider Line -->
       <div class="divider-line-container module ${testIsRaidLeader() ? 'unlocked' : ''}" id="module-divider-line-vertical" style="position:absolute; top:400px; left:50%; width:24px; height:200px; transform:translateX(-50%); z-index:50; ${getLayoutStyleString('module-divider-line-vertical')}">
-        <img src="Divider-line-Vertical.png" alt="Divider Line" style="width:100%; height:100%; object-fit:stretch; display:block;">
+        <img src="Divider-line-Vertical.webp" alt="Divider Line" style="width:100%; height:100%; object-fit:stretch; display:block;">
         <div class="divider-resize-handle"></div>
       </div>
 
@@ -6237,50 +6357,6 @@ function renderNews(){
         </div>
       </div>
 
-      <!-- Trophy Case Title Module -->
-      <div id="module-trophy-case-title" class="module title-module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; width:600px; height:auto; ${getLayoutStyleString('module-trophy-case-title')}">
-        <div class="wow-box-title" style="position:relative; z-index:5; margin:0;">Trophy Case</div>
-      </div>
-
-      <!-- Trophy 1st Place (Champion) - Resizable -->
-      <div id="module-trophy-1st-image" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:520px; left:280px; width:160px; height:420px; cursor:move; ${getLayoutStyleString('module-trophy-1st-image')}">
-        <div class="trophy-image-resize-handle"></div>
-        <img src="trophy-champion.webp" alt="Champion Trophy" style="width:100%; height:100%; object-fit:contain; display:block;">
-      </div>
-
-      <!-- Trophy 2nd Place - Resizable -->
-      <div id="module-trophy-2nd-image" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:520px; left:80px; width:140px; height:380px; cursor:move; ${getLayoutStyleString('module-trophy-2nd-image')}">
-        <div class="trophy-image-resize-handle"></div>
-        <img src="trophy-2nd-place.webp" alt="2nd Place Trophy" style="width:100%; height:100%; object-fit:contain; display:block;">
-      </div>
-
-      <!-- Trophy 3rd Place - Resizable -->
-      <div id="module-trophy-3rd-image" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:520px; left:480px; width:120px; height:280px; cursor:move; ${getLayoutStyleString('module-trophy-3rd-image')}">
-        <div class="trophy-image-resize-handle"></div>
-        <img src="trophy-3rd-place.webp" alt="3rd Place Trophy" style="width:100%; height:100%; object-fit:contain; display:block;">
-      </div>
-
-      <!-- Trophy Name Modules (Individually Movable) -->
-      <div id="module-trophy-1st-name" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:750px; left:280px; width:auto; height:auto; cursor:move; z-index:500 !important; ${getLayoutStyleString('module-trophy-1st-name')}">
-        <div id="trophy-1st" style="font-size:18px; font-weight:800; text-align:center; min-width:150px; color:#fff; text-shadow:0 3px 8px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.6), 0 0 1px rgba(255,200,0,0.4); letter-spacing:0.5px; text-transform:uppercase;">---</div>
-      </div>
-      <div id="module-trophy-2nd-name" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:750px; left:80px; width:auto; height:auto; cursor:move; z-index:500 !important; ${getLayoutStyleString('module-trophy-2nd-name')}">
-        <div id="trophy-2nd" style="font-size:15px; font-weight:800; text-align:center; min-width:110px; color:#f0f0f0; text-shadow:0 2px 6px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.6), 0 0 1px rgba(192,192,192,0.3); letter-spacing:0.5px; text-transform:uppercase;">---</div>
-      </div>
-      <div id="module-trophy-3rd-name" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:750px; left:480px; width:auto; height:auto; cursor:move; z-index:500 !important; ${getLayoutStyleString('module-trophy-3rd-name')}">
-        <div id="trophy-3rd" style="font-size:13px; font-weight:800; text-align:center; min-width:90px; color:#ffd89b; text-shadow:0 2px 5px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.6), 0 0 1px rgba(205,127,50,0.4); letter-spacing:0.5px; text-transform:uppercase;">---</div>
-      </div>
-
-      <!-- Trophy Gold Value Modules (Individually Movable) -->
-      <div id="module-trophy-1st-gold" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:790px; left:280px; width:auto; height:auto; cursor:move; z-index:500 !important; ${getLayoutStyleString('module-trophy-1st-gold')}">
-        <div id="trophy-1st-gold" style="font-size:14px; font-weight:700; text-align:center; min-width:150px; color:#ffd700; text-shadow:0 2px 5px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.6); letter-spacing:0.3px;"> 0g</div>
-      </div>
-      <div id="module-trophy-2nd-gold" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:790px; left:80px; width:auto; height:auto; cursor:move; z-index:500 !important; ${getLayoutStyleString('module-trophy-2nd-gold')}">
-        <div id="trophy-2nd-gold" style="font-size:12px; font-weight:700; text-align:center; min-width:110px; color:#d0d0d0; text-shadow:0 2px 5px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.6); letter-spacing:0.3px;"> 0g</div>
-      </div>
-      <div id="module-trophy-3rd-gold" class="module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; top:790px; left:480px; width:auto; height:auto; cursor:move; z-index:500 !important; ${getLayoutStyleString('module-trophy-3rd-gold')}">
-        <div id="trophy-3rd-gold" style="font-size:11px; font-weight:700; text-align:center; min-width:90px; color:#daa520; text-shadow:0 2px 5px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.6); letter-spacing:0.3px;"> 0g</div>
-      </div>
 
       <!-- Raid Roster Title Module -->
       <div id="module-raid-roster-title" class="module title-module ${testIsRaidLeader() ? 'unlocked' : ''}" style="position:absolute; width:auto; height:auto; ${getLayoutStyleString('module-raid-roster-title')}">

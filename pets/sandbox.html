@@ -302,12 +302,13 @@ function renderMain() {
 }
 
 function renderCollection(s) {
-  const companions = [...s.eggs.map(e => [e.id, eggName(e) + ' (egg)']), ...s.pets.map(p => [p.id, p.nickname])];
-  const settings = companions.length ? `
+  const active = s.activeKind === 'pet' ? s.pets.find(p => p.id === s.activeId).nickname
+    : s.activeKind === 'egg' ? eggName(s.eggs.find(e => e.id === s.activeId)) + ' (egg)' : 'None';
+  const settings = s.pets.length || s.eggs.length ? `
     <h2>Companion settings</h2>
     <div class="settings">
       <span>Active companion</span>
-      <select data-setting="active">${companions.map(([id, name]) => `<option value="${id}" ${id === s.activeId ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>
+      <span><strong>${esc(active)}</strong> <span class="muted">· click a pet or egg below to change it</span></span>
       <span>Corner</span>
       <select data-setting="corner">${Object.entries(CORNER_LABELS).map(([k, l]) => `<option value="${k}" ${k === s.prefs.corner ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span>Show on every page</span>
@@ -528,14 +529,13 @@ document.addEventListener('click', e => {
   else if (d.buy) buyItem(d.buy);
   else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
   else if (d.open) { openPetId = d.open; renderMain(); }
-  else if (d.activate) { api.setActive(d.activate); renderMain(); renderOverlay(); }
+  else if (d.activate) { api.setActive(d.activate); refresh(); }
   else if (d.rename) { if (attempt(() => api.renamePet(d.rename, document.getElementById('nick').value))) { renderMain(); renderOverlay(true); } }
 });
 document.addEventListener('change', e => {
   const k = e.target.dataset.setting;
   if (!k) return;
-  if (k === 'active') api.setActive(e.target.value);
-  else api.setPrefs({ [k]: k === 'corner' ? e.target.value : e.target.checked });
+  api.setPrefs({ [k]: k === 'corner' ? e.target.value : e.target.checked });
   Sfx.enabled = api.getState().prefs.sounds;
   renderMain();
   renderOverlay();

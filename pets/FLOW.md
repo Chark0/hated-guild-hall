@@ -6,7 +6,7 @@ How a member meets, hatches and keeps a pet companion. Status: **agreed 2026-10-
 
 - **One active companion:** an egg or a pet. Only the active one makes progress: an egg ticks off hatch actions and can hatch only while active, and a pet earns minigame XP only while active.
 - **Overlay:** the active companion sits in a corner of every page. Hiding the overlay doesn't change what's active; progress then shows only in the Collection.
-- **Where settings live:** Collection → Companion settings. That covers the corner, show or hide the overlay, the active companion, and "Always make new companions active".
+- **Where settings live:** Collection → Companion settings. That covers the corner, show or hide the overlay, Pet sounds, and "Always make new companions active". It names the active companion; to change it, click a pet in the Collection and press **Make active** on its card, or use **Make active** on an egg's row.
 - **"Always make new companions active":** off by default. When it's on, a new egg becomes active without asking. When it's off, every new egg prompts. The prompt has a checkbox that turns the setting on.
 - **Size:** fixed by the site, not a member setting. Smaller on phones.
 
@@ -93,3 +93,4 @@ Now and then the active pet "throws" something across the screen. A monster opts
 - **2026-10-02:** Panels open on click only, and hover just wobbles or rocks. A hover-opened panel closed as the mouse moved to its Hatch button, and a quieter hover looks better.
 - **2026-10-02:** All companion sounds sit behind one **Pet sounds** setting that members can turn off.
 - **2026-10-02:** A monster's call is optional and chosen in the `new-pet-monster` skill; no call means no sound.
+- **2026-10-02:** No dropdown for the active companion; it got unwieldy with many pets. Make it active from the pet's card or the egg's row in the Collection.

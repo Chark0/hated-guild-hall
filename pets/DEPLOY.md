@@ -8,7 +8,7 @@ The site is static files, so whatever is in the repo gets published, including `
 | --- | --- |
 | `helpers/generate-pet.js`, `egg-fx.js`, `shop-flow.js`, `sfx.js`, `throw-schedule.js`, `sprite.js` | `helpers/pet-api-mock.js`, the mock backend |
 | `pet-api-supabase.js` (to be written; see [BACKEND.md](BACKEND.md)) | `sandbox.html`, `preview.html` |
-| `eggs/index.json`, each `eggs/<key>/egg.json` and `assets/` | `tests/`, `serve.py`, `helpers/validate-egg.mjs`, `make-shop-art.py`, `make-art-variant.py`, `wowhead.py` |
+| `eggs/index.json`, each `eggs/<key>/egg.json` and `assets/` | `tests/`, `serve.py`, `helpers/validate-egg.mjs`, `make-shop-art.py`, `make-art-variant.py`, `wowhead.py`, `remove-background.py` |
 | `monsters/<key>/monster.json` and `assets/`, `traits.json`, `hatch-actions.json`, `xp.json` | Each egg's `shop_item.sql` (run once in Supabase, never served) and the `.md` docs |
 
 **The rule that matters:** `index.html` must never load `pet-api-mock.js`, `sandbox.html` or `preview.html`. A test enforces it (`tests/catalog.test.mjs`), so run the tests before every deploy.

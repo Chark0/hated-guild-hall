@@ -20,13 +20,14 @@
   const NICKNAME_MAX = 24;
   const START_GOLD = 2000;
   const CORNERS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'];
-  const DEFAULT_PREFS = { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false, sounds: true };
+  const DEFAULT_PREFS = { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false, sounds: true, eggShopFound: false };
 
   // catalog: { eggs: {key: egg.json}, monsters: {key: monster.json}, actions: hatch-actions.json, xp: xp.json,
   //            items?: [{ id, name, description, cost, category, image_url }] } (other Shop items, for the sandbox)
   // storage: anything with getItem/setItem (localStorage in the browser), or null to keep state in memory only.
   function createPetApi(catalog, { storage = null, storageKey = 'pets-mock-state', random = Math.random } = {}) {
     let state = migrate({ ...fresh(), ...(load() || {}) });
+    let forcedSkin;
     const otherItems = catalog.items || [];
 
     function fresh() {
@@ -155,8 +156,11 @@
         const seed = Math.floor(random() * 4294967296) >>> 0;
         // The server rolls with its own randomness; rollMonster gives the same odds.
         const monsterKey = Pets.rollMonster(seed, egg);
+        // The skin is a second, independent roll (FLOW.md §9). The sandbox can force one for testing.
+        const skin = forcedSkin !== undefined ? forcedSkin : Pets.rollSkin(catalog.monsters[monsterKey], random);
+        forcedSkin = undefined;
         const pet = {
-          id: nextId('pet'), purchaseId: p.id, eggKey: p.eggKey, monsterKey, seed, gen_version: Pets.GEN_VERSION,
+          id: nextId('pet'), purchaseId: p.id, eggKey: p.eggKey, monsterKey, skin, seed, gen_version: Pets.GEN_VERSION,
           nickname: catalog.monsters[monsterKey].name, totalXp: 0, cosmetics: {}, hatchedAt: Date.now(),
         };
         state.pets.push(pet);
@@ -198,12 +202,13 @@
 
       // corner: where the overlay sits; visible: false hides it (the companion stays active);
       // autoActivate: new eggs become active without asking; setupDone: the first-time setup was shown;
-      // sounds: the Pet sounds setting.
+      // sounds: the Pet sounds setting; eggShopFound: the member has revealed the Shop's hidden Pet Eggs section.
       setPrefs(changes) {
         const next = { ...state.prefs, ...changes };
         if (!CORNERS.includes(next.corner)) fail(`Corner must be one of ${CORNERS.join(', ')}.`);
-        for (const k of ['visible', 'autoActivate', 'setupDone', 'sounds']) if (typeof next[k] !== 'boolean') fail(`"${k}" must be true or false.`);
-        state.prefs = { corner: next.corner, visible: next.visible, autoActivate: next.autoActivate, setupDone: next.setupDone, sounds: next.sounds };
+        const flags = ['visible', 'autoActivate', 'setupDone', 'sounds', 'eggShopFound'];
+        for (const k of flags) if (typeof next[k] !== 'boolean') fail(`"${k}" must be true or false.`);
+        state.prefs = { corner: next.corner, ...Object.fromEntries(flags.map(k => [k, next[k]])) };
         save();
         return clone(state.prefs);
       },
@@ -211,6 +216,7 @@
       // Sandbox-only helpers; the real backend has no equivalent.
       dev: {
         addGold(amount) { state.gold += amount; save(); },
+        forceSkin(key) { forcedSkin = key; },   // the next hatch gets this skin (null = normal art)
         reset() { state = fresh(); save(); },
       },
     };

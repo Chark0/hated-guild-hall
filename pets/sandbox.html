@@ -37,6 +37,17 @@
   .shop-card img{ width:100%; height:80px; object-fit:cover; border-radius:3px; margin-bottom:8px; }
   .shop-card-name{ font-weight:700; margin-bottom:6px; }
   .shop-card-desc{ font-size:13px; flex:1; margin-bottom:12px; color:var(--muted); }
+  /* the hidden Pet Eggs section's joke button (FLOW.md §1); a made-up brand, not any real payment app */
+  .more-gold{ margin-top:34px; padding-top:16px; border-top:1px solid var(--divider); display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; font-size:13px; color:var(--faint); }
+  .goldbux{ display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 6px; border-radius:22px; border:2px solid #39ff88;
+    background:linear-gradient(135deg, #2b0057, #7a00c8 55%, #ff2bd6); color:#eaffd9; font:900 15px/1 system-ui, sans-serif; letter-spacing:.5px;
+    box-shadow:0 0 10px rgba(57,255,136,.55), inset 0 0 8px rgba(255,255,255,.25); text-shadow:0 0 6px #39ff88; transform:rotate(-2deg); }
+  .goldbux:hover{ transform:rotate(1deg) scale(1.05); }
+  .goldbux .coin{ width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff8b0, #ffcc00 45%, #b88600);
+    color:#5a3c00; display:flex; align-items:center; justify-content:center; font-size:17px; text-shadow:none; box-shadow:0 0 6px #ffcc00; }
+  .goldbux small{ display:block; font-size:9px; font-weight:700; color:#39ff88; letter-spacing:1px; margin-top:2px; }
+  .egg-reveal{ animation:eggReveal .6s ease-out both; }
+  @keyframes eggReveal{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
   .owned{ text-align:center; padding:8px; border-radius:2px; background:rgba(127,163,99,0.16); color:var(--green); font-weight:700; font-size:13px; border:1px solid rgba(127,163,99,0.4); }
 
   .settings{ border:1px solid var(--divider-strong); border-radius:4px; padding:12px 14px; background:var(--bg-secondary); display:grid; grid-template-columns:auto 1fr; gap:8px 14px; align-items:center; font-size:14px; }
@@ -120,6 +131,7 @@
   <button class="btn secondary" id="dev-reset">Reset everything</button>
   <label><input type="checkbox" id="dev-fast"> Fast idle (2–4 s, not 12–20 s)</label>
   <label><input type="checkbox" id="dev-slow"> Slow motion (×3)</label>
+  <label>Next hatch skin <select id="dev-skin"><option value="">roll normally</option></select></label>
   <button class="btn" id="dev-throw">Throw now</button>
   <div class="muted" id="dev-next-throw" style="margin-top:6px;"></div>
   <label>Overlay size <select id="dev-size"><option>72</option><option selected>96</option><option>120</option></select> <span class="muted">(not a member setting)</span></label>
@@ -152,11 +164,12 @@ const setPref = (key, value) => { try { localStorage.setItem('pets-sandbox-' + k
 
 // 'bubble' is the grid view's old name in saved sandbox state.
 let catalog, api, tab = 'calendar', stableView = pref('stable-view', 'list').replace('bubble', 'grid'), openPetId = null;
-let overlay = { key: null, fx: null, stopIdle: null }, hatching = false;
+let overlay = { key: null, fx: null, stopIdle: null }, hatching = false, justRevealed = false;
 let size = +pref('overlay-size', 96);
 
 const eggArt = key => `eggs/${key}/${catalog.eggs[key].animations.idle.src}`;
-const petArt = pet => `monsters/${pet.monsterKey}/${catalog.monsters[pet.monsterKey].animations.idle.src}`;
+// A pet's skin, if it has one, replaces its monster's art (FLOW.md §9).
+const petArt = pet => `monsters/${pet.monsterKey}/${Pets.petAnimations(catalog.monsters[pet.monsterKey], pet.skin).idle.src}`;
 const eggName = e => catalog.eggs[e.eggKey].name;
 const monsterOf = pet => catalog.monsters[pet.monsterKey];
 // A pet's call plays on click at most once every 3 seconds (FLOW.md §7).
@@ -287,9 +300,16 @@ function renderMain() {
             `<button class="btn" data-buy="${esc(item.id)}" ${s.gold < item.cost ? 'disabled' : ''}>${s.gold < item.cost ? 'Not enough gold' : 'Redeem'}</button>`}
         </div>`;
     const items = api.getShopItems();
+    // The Pet Eggs section stays hidden until the member finds it with the joke button (FLOW.md §1).
+    const found = s.prefs.eggShopFound;
+    const eggs = `<h2 id="pet-eggs" class="${justRevealed ? 'egg-reveal' : ''}">Pet Eggs</h2>
+      <div class="shop-grid ${justRevealed ? 'egg-reveal' : ''}">${items.filter(i => i.category === 'pet_egg').map(card).join('')}</div>`;
     main.innerHTML = `<h1>Shop</h1><p class="muted">Stand-in for the Shop modal. Redeem asks to confirm, then celebrates the unlock.</p>
-      <h2>Pet Eggs</h2><div class="shop-grid">${items.filter(i => i.category === 'pet_egg').map(card).join('')}</div>
-      <h2>Name Customizations</h2><div class="shop-grid">${items.filter(i => i.category !== 'pet_egg').map(card).join('')}</div>`;
+      <h2>Name Customizations</h2><div class="shop-grid">${items.filter(i => i.category !== 'pet_egg').map(card).join('')}</div>
+      ${found ? eggs : `<div class="more-gold"><span>Find out how to get more gold</span>
+        <button class="goldbux" data-reveal-eggs><span class="coin">$</span><span>GoldBux<small>★ 100% LEGIT ★</small></span></button></div>`}`;
+    if (justRevealed) document.getElementById('pet-eggs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    justRevealed = false;
   } else if (tab === 'collection') {
     main.innerHTML = renderCollection(s);
   } else if (tab === 'settings') {
@@ -528,6 +548,7 @@ document.addEventListener('click', e => {
   else if (d.action) doAction(d.action);
   else if (d.game) playMinigame(d.game === 'win');
   else if (d.buy) buyItem(d.buy);
+  else if ('revealEggs' in d) { api.setPrefs({ eggShopFound: true }); justRevealed = true; Sfx.play('chime'); renderMain(); }
   else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
   else if (d.open) { openPetId = d.open; renderMain(); }
   else if (d.activate) { api.setActive(d.activate); refresh(); }
@@ -558,6 +579,12 @@ document.getElementById('dev-fast').checked = pref('fast-idle', '0') === '1';
 document.getElementById('dev-fast').onchange = e => setFast(e.target.checked);
 document.getElementById('dev-slow').onchange = e => { EggFx.speed = e.target.checked ? 3 : 1; };
 document.getElementById('dev-throw').onclick = () => throwFood(true);
+document.getElementById('dev-skin').onchange = e => {
+  if (e.target.value === '') return;
+  api.dev.forceSkin(e.target.value === 'normal' ? null : e.target.value);
+  toast(`The next hatch gets ${e.target.value === 'normal' ? 'the normal art' : `the "${e.target.value}" skin`}.`, true);
+  e.target.value = '';
+};
 document.getElementById('dev-size').value = String(size);
 document.getElementById('dev-size').onchange = e => { size = +e.target.value; setPref('overlay-size', size); renderOverlay(true); };
 
@@ -568,6 +595,9 @@ PetApiMock.loadCatalog('').then(c => {
   api = PetApiMock.createPetApi({ ...catalog, items: SAMPLE_ITEMS }, { storage });
   if (pref('fast-idle', '0') === '1') EggFx.idleRange = [2000, 4000];
   Sfx.enabled = api.getState().prefs.sounds;
+  const skinKeys = [...new Set(Object.values(catalog.monsters).flatMap(m => (m.skins || []).map(s => s.key)))];
+  document.getElementById('dev-skin').insertAdjacentHTML('beforeend',
+    `<option value="normal">normal art</option>` + skinKeys.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join(''));
   refresh();
   renderOverlay(true);
   scheduleThrow();

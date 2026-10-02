@@ -157,3 +157,18 @@ const brokenExtras = [
 for (const [what, breakIt, fragment] of brokenExtras) {
   test(`catches ${what}`, () => expectError(check((egg, m) => breakIt(m['test-whelp'])), fragment));
 }
+
+test('accepts skins', () => {
+  assert.deepEqual(check((egg, m) => { m['test-whelp'].skins = [{ key: 'gold', chance: 1, animations: { idle: { src: 'assets/idle.png' } } }]; }), []);
+});
+
+const brokenSkins = [
+  ['skins that total 100% or more', [{ key: 'a', chance: 60, animations: { idle: { src: 'assets/idle.png' } } }, { key: 'b', chance: 40, animations: { idle: { src: 'assets/idle.png' } } }], 'skin chances add up to 100%'],
+  ['a skin listed twice', [{ key: 'a', chance: 1, animations: { idle: { src: 'assets/idle.png' } } }, { key: 'a', chance: 1, animations: { idle: { src: 'assets/idle.png' } } }], 'skin "a" is listed twice'],
+  ['a skin with no idle art', [{ key: 'a', chance: 1, animations: {} }], 'skin "a": needs an "idle" animation'],
+  ['a skin whose art is not there', [{ key: 'a', chance: 1, animations: { idle: { src: 'assets/gold.webp' } } }], 'file monsters/test-whelp/assets/gold.webp not found'],
+  ['a skin with no chance', [{ key: 'a', animations: { idle: { src: 'assets/idle.png' } } }], 'needs a "chance" above 0'],
+];
+for (const [what, skins, fragment] of brokenSkins) {
+  test(`catches ${what}`, () => expectError(check((egg, m) => { m['test-whelp'].skins = skins; }), fragment));
+}

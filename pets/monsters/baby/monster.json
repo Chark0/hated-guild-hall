@@ -35,5 +35,17 @@
       "volume": 0.6,
       "source": "https://www.wowhead.com/npc=269986/baby-gorilla (PetGorillaC, sound 558158)"
     }
-  }
+  },
+  "skins": [
+    {
+      "key": "toon",
+      "chance": 1,
+      "animations": {
+        "idle": {
+          "src": "assets/skin-toon.webp",
+          "source": "Hand-drawn caricature supplied by the guild, used with the subject's consent; background removed with helpers/remove-background.py --min-light 135"
+        }
+      }
+    }
+  ]
 }

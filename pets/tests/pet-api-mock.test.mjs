@@ -167,7 +167,7 @@ test('state saved before items existed still loads', () => {
   assert.deepEqual(api.getState().items, []);
   assert.equal(api.getState().gold, 50);
   assert.equal(api.getState().activeId, 'pet-7'); // the old activePetId carries over
-  assert.deepEqual(api.getState().prefs, { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false, sounds: true });
+  assert.deepEqual(api.getState().prefs, { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false, sounds: true, eggShopFound: false });
 });
 
 /* ---------- the active companion (pets/FLOW.md) ---------- */
@@ -234,9 +234,31 @@ test('only your own eggs and pets can be made active', () => {
 
 test('companion settings are validated', () => {
   const api = createPetApi(catalog);
-  assert.deepEqual(api.setPrefs({ corner: 'top-left', visible: false }), { corner: 'top-left', visible: false, autoActivate: false, setupDone: false, sounds: true });
+  assert.deepEqual(api.setPrefs({ corner: 'top-left', visible: false }), { corner: 'top-left', visible: false, autoActivate: false, setupDone: false, sounds: true, eggShopFound: false });
   assert.throws(() => api.setPrefs({ corner: 'middle' }), /Corner must be one of/);
   assert.throws(() => api.setPrefs({ visible: 'no' }), /"visible" must be true or false/);
   assert.equal(api.setPrefs({ sounds: false }).sounds, false); // Pet sounds can be turned off
   assert.equal(api.getState().prefs.corner, 'top-left'); // a refused change leaves the old settings
+});
+
+/* ---------- skins (pets/FLOW.md §9) ---------- */
+
+test('a hatch rolls a skin from the monster: about 1% get it, the rest the normal art', () => {
+  const skinned = { ...catalog, monsters: Object.fromEntries(Object.entries(catalog.monsters).map(([k, m]) => [k, { ...m, skins: [{ key: 'gold', chance: 1, animations: { idle: { src: 'x' } } }] }])) };
+  let gold = 0;
+  for (let i = 0; i < 20000; i++) if (hatched(createPetApi(skinned)).pet.skin === 'gold') gold++;
+  assert.ok(Math.abs(gold / 20000 - 0.01) < 0.004, `${gold} of 20000`);
+});
+
+test('a monster without skins always hatches with the normal art', () => {
+  for (let i = 0; i < 200; i++) assert.equal(hatched().pet.skin, null);
+});
+
+test('the sandbox can force a skin on the next hatch only', () => {
+  const api = createPetApi(catalog);
+  api.dev.forceSkin('gold');
+  assert.equal(hatched(api).pet.skin, 'gold');
+  api.dev.addGold(1000);
+  api.setPrefs({ autoActivate: true }); // so the second egg is active and can hatch
+  assert.equal(hatched(api).pet.skin, null);
 });

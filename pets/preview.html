@@ -107,7 +107,8 @@ async function render() {
       ${egg.contents.map(c => { const m = monsters[c.monster]; return `
         <tr><td><strong>${esc(m.name)}</strong><br><span class="muted">${esc(m.description)}</span></td>
         <td>${c.chance}%</td><td>${esc(m.type)}</td><td>${esc(m.rarity)}</td>
-        <td><div class="row">${animRow(m.animations, `monsters/${m.key}`)}</div></td></tr>`; }).join('')}
+        <td><div class="row">${animRow(m.animations, `monsters/${m.key}`)}${(m.skins || []).map(sk =>
+          `<div class="anim">${petSpriteHtml(sk.animations.idle, `monsters/${m.key}`, 96, sk.key)}<div>skin "${esc(sk.key)}", ${sk.chance}%</div></div>`).join('')}</div></td></tr>`; }).join('')}
     </table></div>
 
     <h2>${SAMPLE_PETS} sample hatches (seeds ${firstSeed}–${firstSeed + SAMPLE_PETS - 1})</h2>

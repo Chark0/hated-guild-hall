@@ -24,6 +24,7 @@ pets/
     make-shop-art.py     builds an egg's Shop card banner from its idle art (needs Pillow)
     make-art-variant.py  recolors existing art (hue, saturation, tint) so reused art looks new
     wowhead.py           finds a creature on Wowhead and downloads its model image and sounds
+    remove-background.py makes art on a white background transparent, square and WebP
   tests/                 node --test suite: every egg in eggs/ must pass, no unused monsters
   eggs/index.json        every egg key, in Shop order (the sandbox reads it)
   eggs/<egg-key>/
@@ -77,6 +78,7 @@ The traits are recomputed from the seed, so editing `traits.json` changes existi
 | `animations.<state>` | no | Other states, for example `happy`, `sleep` or `levelup`. |
 | `throws` | no | Easter egg (FLOW.md §8): what the pet throws across the screen, as `[{ "emoji": "🍌" }, { "src": "assets/carrot.webp" }]`. |
 | `sounds.call` | no | The monster's call (FLOW.md §7): `{ "src": "assets/call.ogg", "volume": 0.6, "source": "…" }`, under 100 KB. |
+| `skins` | no | Alternate art (FLOW.md §9): `[{ "key": "toon", "chance": 1, "animations": { "idle": { "src": "assets/skin-toon.webp" } } }]`. Chances are percentages, under 100 in total. |
 | `traits.personality`, `traits.likes` | no | Replace the shared lists in `traits.json` for this monster only. Same format: `personality` is `[{ "name": "Brave", "chance": 6 }, …]` totalling 100, `likes` is a plain list of at least 4; each pet gets 2 or 3 likes and 1 dislike from it. |
 
 ## Animations
@@ -126,6 +128,8 @@ Both skills (`new-pet-egg`, `new-pet-monster`) follow this.
   python pets/helpers/wowhead.py image 80256 <folder>/assets/idle.webp   # by model display ID or webthumbs URL
   ```
   The image is the model's 300×300 still render, cropped and squared; the script warns if the model runs off its edges. Many NPCs share a model, so any NPC with the right model works as a source of sounds.
+- **Art on a white background** (drawings, AI art): `python pets/helpers/remove-background.py <in> <out.webp>`. If a drop shadow survives, lower `--min-light` (135 worked for the Baby's skin) or keep it faint with `--keep-shadow`. Look at the result on a dark background before using it.
+- **Art of a real person:** get their OK first, and record it in `"source"`. The repo is public.
 - **Pasted images aren't saved to disk.** Ask for a Wowhead link or a file path instead.
 - Save files in the right `assets/` folder, named after their state. Never hotlink.
 - Check each image with the Read tool: transparent background, and for a strip, the frame count matches the width.

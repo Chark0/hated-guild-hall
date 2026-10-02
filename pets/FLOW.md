@@ -14,7 +14,7 @@ How a member meets, hatches and keeps a pet companion. Status: **agreed 2026-10-
 
 Shop → Redeem → confirm the spend → unlock celebration (the site-standard flow for any Shop item).
 
-- **Proposed, for review: hidden Pet Eggs section.** The Shop's Pet Eggs section starts hidden. At the bottom of the Shop, a line reads "Find out how to get more gold" next to a button styled like a sketchy payment app. Clicking it reveals the eggs. The logo must be our own made-up parody, not any real app's name, colors or mark. Open: does the reveal stick once found (saved per member), or reset each visit?
+- **Hidden Pet Eggs section:** the Shop's Pet Eggs section starts hidden. At the bottom of the Shop, "Find out how to get more gold" sits next to a joke button for a made-up payment app, **GoldBux** ("★ 100% legit ★", gaudy neon). Clicking it plays the chime and reveals the eggs. The reveal sticks for that member (`pet_prefs.eggShopFound`). GoldBux is our own invention: never use a real app's name, colors or logo.
 - **No active companion yet:** the egg becomes active by itself.
 - **Already has one, setting off:** the celebration asks "Make the Curious Egg your active companion?" with Yes and Not now. Small print: *Only your active companion can hatch or earn XP.* Plus the "Always make new companions active" checkbox.
 - **Already has one, setting on:** the egg becomes active with no prompt. The celebration says so.
@@ -85,21 +85,16 @@ Now and then the active pet "throws" something across the screen. A monster opts
 - **Remembered across pages:** the last quarter with a throw is saved in the browser, so a page reload can't cause a second throw in the same quarter.
 - **Only when it makes sense:** the active companion is a pet with `throws`, the overlay is shown, and the browser tab is visible.
 
-## 9. Rare art variants (proposed, for review)
+## 9. Skins
 
-A hatched pet has a small chance, about 1%, of a rare look: the same monster with different art.
+A monster can have alternate art, called skins. Hatching rolls the monster from the egg's contents, then rolls a skin from that monster's own list.
 
-- **What changes:** only the art. Name, type, rarity, traits, likes and call stay the same, as does the default nickname.
-- **Defined per monster:** `variants` in monster.json, such as `[{ "key": "golden", "label": "Golden", "chance": 1, "animations": { "idle": { "src": "assets/golden.webp" } } }]`. Chances are percentages, and whatever's left (99%) is the normal look. So the rate is the same whichever egg hatches the monster.
-- **Rolled at hatch,** after the monster, by `hatch_pet`. It's stored on the pet (`pets.variant`, empty for normal), so it can't be re-rolled.
-- **Seen:** the hatch reveals the variant art with a gold sparkle burst. A small "✦ Golden" tag shows on the pet in the corner panel and in the Collection.
-- **Making the art:** usually a recolor with `helpers/make-art-variant.py` (the Baby in gold, say). Another Wowhead model of the same creature also works.
-- **Checks:** the validator checks each variant's files and that the chances stay under 100%. A test checks that about 1% of hatches roll it.
-
-Open questions:
-- [ ] Name for these: "variant", "rare look", or "shiny"?
-- [ ] Is a tag enough to show it, or should the pet also have a permanent subtle sparkle in the corner?
-- [ ] For the Baby: a gold recolor as its first variant?
+- **Only the art changes.** Name, type, rarity, traits, likes, call and default nickname stay the same.
+- **No sign it's different:** no tag, no badge and no special reveal. The pet just looks different.
+- **Defined per monster:** `skins` in monster.json, such as `[{ "key": "toon", "chance": 1, "animations": { "idle": { "src": "assets/skin-toon.webp" } } }]`. Chances are percentages; what's left over is the normal art. The odds are the same whichever egg hatches the monster.
+- **Rolled once at hatch** by `hatch_pet` and stored on the pet (`pets.skin`, empty for the normal art), so it can't be re-rolled.
+- **Making the art:** a new image (transparent background, square), a Wowhead model of the same creature, or a recolor with `helpers/make-art-variant.py`.
+- **The Baby:** has a 1% hand-drawn skin.
 
 ## Decisions
 
@@ -111,3 +106,5 @@ Open questions:
 - **2026-10-02:** A monster's call is optional and chosen in the `new-pet-monster` skill; no call means no sound.
 - **2026-10-02:** No dropdown for the active companion; it got unwieldy with many pets. Make it active from the pet's card or the egg's row in the Collection.
 - **2026-10-02:** The Collection's pet views are List and Grid ("Grid" replaced "Bubbles", a more common term).
+- **2026-10-02:** Alternate monster art is called skins, rolled at hatch, with no visible sign that a pet has one.
+- **2026-10-02:** The Pet Eggs section is hidden behind the GoldBux joke button, and stays revealed once found (assumed; easy to switch to resetting each visit).

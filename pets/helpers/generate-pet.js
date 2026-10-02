@@ -48,6 +48,21 @@
     return pickWeighted(mulberry32(seed ^ 0x5EED5EED), egg.contents, c => c.chance).monster;
   }
 
+  // Which skin a new pet gets: a key from monster.skins, or null for the normal art.
+  // Chances are percentages; whatever's left over is the normal art. rand: a 0-1 random function.
+  function rollSkin(monster, rand) {
+    const skins = monster.skins || [];
+    const used = skins.reduce((sum, s) => sum + s.chance, 0);
+    const pick = pickWeighted(rand, [...skins, { key: null, chance: 100 - used }], s => s.chance);
+    return pick.key;
+  }
+
+  // The animations to draw for a pet: its skin's, or the monster's own.
+  function petAnimations(monster, skinKey) {
+    const skin = skinKey && (monster.skins || []).find(s => s.key === skinKey);
+    return skin ? skin.animations : monster.animations;
+  }
+
   // Cosmetic traits for a hatched pet, worked out from its stored seed.
   // A monster's own trait lists replace the shared ones in pets/traits.json.
   // personality is [{ name, chance }] with chances totalling 100; likes is a plain list,
@@ -81,7 +96,7 @@
     return level;
   }
 
-  const api = { GEN_VERSION, hashSeed, mulberry32, pickWeighted, pickDistinct, rollMonster, generatePet, levelForXp };
+  const api = { GEN_VERSION, hashSeed, mulberry32, pickWeighted, pickDistinct, rollMonster, rollSkin, petAnimations, generatePet, levelForXp };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Pets = api;
 })(typeof window !== 'undefined' ? window : globalThis);

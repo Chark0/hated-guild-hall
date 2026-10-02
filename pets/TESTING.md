@@ -27,6 +27,7 @@ These cover the mock's rules (the spec for the real RPCs), pet generation, the t
 
 Follows [FLOW.md](FLOW.md). Tick as you go.
 
+- [ ] **Hidden eggs (§1):** the Shop shows no Pet Eggs until you click GoldBux at the bottom; then they appear and stay after a reload.
 - [ ] **Buy (§1):** Shop → Redeem on the Curious Egg → the confirm shows your gold before and after → the celebration says it's now your active companion.
 - [ ] **Cancel:** Redeem → Cancel, Escape or a click outside leaves your gold unchanged.
 - [ ] **First-time setup (§2):** after the first egg, "Meet your companion" appears; changing the corner moves the egg straight away.
@@ -38,6 +39,7 @@ Follows [FLOW.md](FLOW.md). Tick as you go.
 - [ ] **Collection:** pets in list and grid views; a pet's card renames it (24 characters max) and has Make active; an egg row has Make active.
 - [ ] **Companion settings:** corner, Show on every page (hiding keeps the companion active), Pet sounds, Always make new companions active.
 - [ ] **Sound (§7):** with Pet sounds on, hear the unlock chime, ticks, the hatch crack and fanfare, the Baby's gorilla call (after hatching, on click at most every 3 s, and on level-up) and the throw whoosh; turning it off silences all of them.
+- [ ] **Skins (§9):** in Sandbox controls, set Next hatch skin to "toon", then hatch: the Baby shows the drawn art everywhere (hatch, corner, Collection) with no special marking.
 - [ ] **Easter egg (§8):** with the Baby active, Throw now sends a 🍌 or 🥕 across the page without blocking clicks.
 - [ ] **Other Shop items:** buying Flame or Shadow uses the same confirm and celebration, and they show under Cosmetics.
 

@@ -14,7 +14,7 @@ const monsterKeys = folders('monsters');
 
 for (const key of eggKeys) {
   test(`egg "${key}"`, async t => {
-    const { egg, errors } = validateEgg(key);
+    const { egg, monsters, errors } = validateEgg(key);
 
     await t.test('passes the validator', () => {
       assert.deepEqual(errors, [], `Run: node pets/helpers/validate-egg.mjs ${key}`);
@@ -34,7 +34,7 @@ for (const key of eggKeys) {
       assert.ok(existsSync(file), `shop_item.sql is missing. ${fix}`);
       // Compare without line endings: Git may check the file out with CRLF on Windows.
       const lines = text => text.replace(/\r\n/g, '\n');
-      assert.equal(lines(readFileSync(file, 'utf8')), lines(shopSql(egg)), `shop_item.sql doesn't match egg.json. ${fix}`);
+      assert.equal(lines(readFileSync(file, 'utf8')), lines(shopSql(egg, monsters)), `shop_item.sql doesn't match egg.json. ${fix}`);
     });
   });
 }

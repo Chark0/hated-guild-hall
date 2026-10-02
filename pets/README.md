@@ -1,7 +1,7 @@
 # Pets
 
 Everything for the pet companion lives here: one folder per egg, one folder per monster, and the shared helpers.
-The member-facing flow (buy, set up, hatch, active companion) is in [FLOW.md](FLOW.md).
+Docs: [FLOW.md](FLOW.md) is the member-facing flow, [TESTING.md](TESTING.md) is how to review it in mock mode, [BACKEND.md](BACKEND.md) is the Supabase handoff, and [DEPLOY.md](DEPLOY.md) covers going live without the test code.
 To add an egg, use the `new-pet-egg` skill; to add a monster, use `new-pet-monster` (both in `.claude/skills/`). The egg skill hands off to the monster skill when an egg needs a new monster.
 
 ```
@@ -93,9 +93,9 @@ Each animation entry is `{ "src": "assets/idle.png", "frames": 4, "fps": 6, "fra
 
 1. [x] **Review the flow:** settle the open questions in [FLOW.md](FLOW.md).
 2. [x] **Build it in mock mode:** `sandbox.html` and `helpers/pet-api-mock.js` follow FLOW.md, with a test for every rule.
-3. [ ] **Backend handoff:** `BACKEND.md` for whoever has Supabase access, written from the finished mock (its methods and tests are the spec). It covers the tables and columns, row-level security, each RPC's inputs, rules and error reasons, and how they fit the existing `purchase_shop_item`. It comes with a draft SQL migration and the eggs' `shop_item.sql`.
+3. [x] **Backend handoff:** [BACKEND.md](BACKEND.md) covers the tables, row-level security, each RPC's rules and refusals, and how the site connects. Still to write: the SQL migration itself, best done by whoever applies it.
 4. [ ] **Wire into the site:** `index.html` calls a real API module with the same methods as the mock. This can run alongside step 3 against the mock, and switches over when the backend lands.
-5. [ ] **Launch:** the backend is applied, the eggs' `shop_item.sql` is run, and the full flow is checked on the live site.
+5. [ ] **Launch:** follow the go-live checklist in [DEPLOY.md](DEPLOY.md).
 
 ## Mock mode
 

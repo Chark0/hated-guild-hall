@@ -44,6 +44,13 @@ test('eggs/index.json lists every egg folder, and nothing else', () => {
   assert.deepEqual([...listed].sort(), [...eggKeys].sort(), 'Add the egg key to pets/eggs/index.json (the sandbox reads it)');
 });
 
+test('the live site never loads mock or dev-only pet code (pets/DEPLOY.md)', () => {
+  const site = readFileSync(join(PETS, '..', 'index.html'), 'utf8');
+  for (const devOnly of ['pet-api-mock.js', 'sandbox.html', 'preview.html', 'validate-egg.mjs']) {
+    assert.ok(!site.includes(devOnly), `index.html mentions ${devOnly}, which must not ship`);
+  }
+});
+
 test('every monster folder is hatched by at least one egg', () => {
   const used = new Set(eggKeys.flatMap(key => validateEgg(key).egg?.contents?.map(c => c.monster) || []));
   const orphans = monsterKeys.filter(m => !used.has(m));

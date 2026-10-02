@@ -16,13 +16,15 @@
   const NICKNAME_MAX = 24;
   const START_GOLD = 2000;
 
-  // catalog: { eggs: {key: egg.json}, monsters: {key: monster.json}, actions: hatch-actions.json, xp: xp.json }
+  // catalog: { eggs: {key: egg.json}, monsters: {key: monster.json}, actions: hatch-actions.json, xp: xp.json,
+  //            items?: [{ id, name, description, cost, category, image_url }] } (other Shop items, for the sandbox)
   // storage: anything with getItem/setItem (localStorage in the browser), or null to keep state in memory only.
   function createPetApi(catalog, { storage = null, storageKey = 'pets-mock-state', random = Math.random } = {}) {
-    let state = load() || fresh();
+    let state = { ...fresh(), ...(load() || {}) };
+    const otherItems = catalog.items || [];
 
     function fresh() {
-      return { gold: START_GOLD, purchases: [], pets: [], activePetId: null, actions: {}, nextId: 1, awarded: 0 };
+      return { gold: START_GOLD, purchases: [], items: [], pets: [], activePetId: null, actions: {}, nextId: 1, awarded: 0 };
     }
     function load() {
       try { return storage && JSON.parse(storage.getItem(storageKey)); } catch (e) { return null; }
@@ -64,19 +66,33 @@
           activePetId: state.activePetId,
           actions: Object.keys(state.actions),
           eggs: state.purchases.filter(p => !p.petId).map(p => ({ ...clone(p), ...progress(p) })),
+          items: state.items.map(owned => ({ ...clone(owned), ...clone(otherItems.find(i => i.id === owned.itemId)) })),
           pets: state.pets.map(petView),
         };
       },
 
       getShopItems() {
-        return Object.values(catalog.eggs).map(egg => ({
+        const eggs = Object.values(catalog.eggs).map(egg => ({
           id: egg.key, name: egg.name, description: egg.description, cost: egg.price, category: 'pet_egg',
           image_url: `pets/eggs/${egg.key}/${egg.shop_image}`,
           owned: state.purchases.some(p => p.eggKey === egg.key && !p.petId),
         }));
+        const others = otherItems.map(item => ({ ...clone(item), owned: state.items.some(o => o.itemId === item.id) }));
+        return [...eggs, ...others];
       },
 
       purchaseShopItem(itemId) {
+        const other = otherItems.find(i => i.id === itemId);
+        if (other) {
+          // Ordinary Shop items are bought once and kept, as on the site today.
+          if (state.items.some(o => o.itemId === itemId)) fail(`You already own ${other.name}.`);
+          if (state.gold < other.cost) fail(`Not enough gold: ${other.name} costs ${other.cost}.`);
+          state.gold -= other.cost;
+          const owned = { id: nextId('purchase'), itemId, boughtAt: Date.now() };
+          state.items.push(owned);
+          save();
+          return { gold: state.gold, item: { ...clone(owned), ...clone(other) } };
+        }
         const egg = catalog.eggs[itemId] || fail('That item is not in the Shop.');
         if (state.gold < egg.price) fail(`Not enough gold: ${egg.name} costs ${egg.price}.`);
         // Like the site's other items, an egg can't be bought again while one is still unhatched.

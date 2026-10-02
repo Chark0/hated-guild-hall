@@ -22,6 +22,7 @@ const catalog = {
   traits: require('../traits.json'),
   actions: require('../hatch-actions.json'),
   xp: { minigame_win: 13, minigame_loss: 5 },
+  items: [{ id: 'flame', name: 'Flame', description: 'x', cost: 300, category: 'name_customization', image_url: 'flame-bg.webp' }],
 };
 
 function hatched(api = createPetApi(catalog)) {
@@ -135,4 +136,30 @@ test('state survives a reload through storage', () => {
   assert.equal(reloaded.getState().pets[0].id, pet.id);
   reloaded.dev.reset();
   assert.equal(createPetApi(catalog, { storage }).getState().pets.length, 0);
+});
+
+test('ordinary Shop items are bought once, kept, and listed with the Shop', () => {
+  const api = createPetApi(catalog);
+  assert.deepEqual(api.getShopItems().map(i => [i.id, i.owned]), [['test-egg', false], ['flame', false]]);
+  const { gold, item } = api.purchaseShopItem('flame');
+  assert.equal(gold, START_GOLD - 300);
+  assert.equal(item.name, 'Flame');
+  assert.throws(() => api.purchaseShopItem('flame'), /already own Flame/);
+  assert.equal(api.getShopItems().find(i => i.id === 'flame').owned, true);
+  assert.deepEqual(api.getState().items.map(i => i.itemId), ['flame']);
+});
+
+test('an egg can be bought again once the last one has hatched', () => {
+  const { api } = hatched();
+  assert.equal(api.getShopItems().find(i => i.id === 'test-egg').owned, false);
+  api.purchaseShopItem('test-egg');
+  assert.equal(api.getState().eggs.length, 1);
+});
+
+test('state saved before items existed still loads', () => {
+  const store = { 'pets-mock-state': JSON.stringify({ gold: 50, purchases: [], pets: [], activePetId: null, actions: {}, nextId: 1 }) };
+  const storage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const api = createPetApi(catalog, { storage });
+  assert.deepEqual(api.getState().items, []);
+  assert.equal(api.getState().gold, 50);
 });

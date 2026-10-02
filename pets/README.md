@@ -10,11 +10,12 @@ pets/
   hatch-actions.json     site actions an egg can ask for, with their player-facing wording
   xp.json                XP per minigame win and loss, the same for every egg
   preview.html           browser preview of one egg: ?egg=<egg-key>
-  sandbox.html           mock-mode stand-in for the site: buy, check off, hatch, minigame XP, Stable
+  sandbox.html           mock-mode stand-in for the site: buy, check off, hatch, minigame XP, Collection
   helpers/
     generate-pet.js      seeded random, monster roll, trait generation, levels (no DOM)
     sprite.js            draws an animation entry (image, GIF or sprite strip)
     egg-fx.js            site-standard egg animations: check-off wobble, ready loop, hatch
+    shop-flow.js         site-standard Shop purchase: confirm the spend, then the unlock celebration
     pet-api-mock.js      in-browser stand-in for the pet RPCs; the spec for the real ones
     validate-egg.mjs     checks an egg and its monsters, and writes its shop SQL
     make-shop-art.py     builds an egg's Shop card banner from its idle art (needs Pillow)
@@ -93,7 +94,8 @@ python -m http.server 8080        # from the repo root
 # open http://localhost:8080/pets/sandbox.html
 ```
 
-Visit tabs, RSVP, click a sparkle or open the Shop to tick off hatch actions. Win or lose minigames to give XP to the active pet.
+Redeem asks to confirm, then celebrates the unlock; two sample name customizations show the flow works for any Shop item.
+Visit tabs, RSVP, click a sparkle or open the Shop to tick off hatch actions. The Collection tab (pets, eggs, cosmetics) appears once you own anything. Win or lose minigames to give XP to the active pet.
 The Sandbox controls panel has extra gold, "Do every action", slow motion for tuning animations, sound, overlay size and a reset.
 Each method in the mock applies the rules its real RPC must enforce, and `tests/pet-api-mock.test.mjs` pins those rules down.
 

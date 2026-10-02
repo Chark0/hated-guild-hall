@@ -21,7 +21,7 @@
 
   nav{ background:var(--bg-secondary); border-bottom:1px solid var(--divider-strong); padding:10px 16px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
   nav .title{ font-weight:800; color:var(--gold-light); margin-right:10px; }
-  nav .tab{ background:transparent; border:1px solid transparent; color:var(--muted); border-radius:3px; padding:5px 10px; }
+  nav .tab{ background:transparent; border:1px solid transparent; color:var(--muted); border-radius:3px; padding:5px 8px; font-size:14px; }
   nav .tab.on{ color:var(--gold-light); border-color:var(--divider-strong); background:rgba(207,154,68,0.08); }
   nav .tab.stable{ color:var(--gold-light); }
   .gold{ margin-left:auto; font-size:13px; font-weight:700; color:var(--gold-light); border:1px solid rgba(207,154,68,.6); border-radius:12px; padding:3px 10px; background:#2a2a2a; }
@@ -110,6 +110,7 @@
 <script src="helpers/generate-pet.js"></script>
 <script src="helpers/pet-api-mock.js"></script>
 <script src="helpers/egg-fx.js"></script>
+<script src="helpers/shop-flow.js"></script>
 <script>
 const TABS = [
   ['calendar', 'Raid Calendar', 'visit_calendar'], ['strategies', 'Boss Strategies', 'visit_strategies'],
@@ -119,6 +120,12 @@ const TABS = [
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const pref = (key, fallback) => { try { return localStorage.getItem('pets-sandbox-' + key) ?? fallback; } catch (e) { return fallback; } };
 const setPref = (key, value) => { try { localStorage.setItem('pets-sandbox-' + key, value); } catch (e) {} };
+
+// Sample non-pet Shop items, so the purchase flow can be tried on something other than an egg.
+const SAMPLE_ITEMS = [
+  { id: 'sample-flame', name: 'Flame', description: 'Sample name customization (sandbox only).', cost: 400, category: 'name_customization', image_url: 'flame-bg.webp' },
+  { id: 'sample-shadow', name: 'Shadow', description: 'Sample name customization (sandbox only).', cost: 600, category: 'name_customization', image_url: 'shadow-bg.webp' },
+];
 
 let catalog, api, tab = 'calendar', stableView = pref('stable-view', 'list'), openPetId = null;
 let overlay = { mode: null, id: null, fx: null }, hatching = false;
@@ -146,7 +153,7 @@ function doAction(key) {
     if (overlay.mode === 'egg' && overlay.id === a.purchaseId) overlay.fx.checkOff(a.done, a.total);
   }
   renderOverlayTip();
-  if (tab === 'stable') renderMain();
+  if (tab === 'collection') renderMain();
 }
 
 function playMinigame(won) {
@@ -154,7 +161,7 @@ function playMinigame(won) {
   if (!result.pet) return toast(`Minigame ${won ? 'won' : 'lost'}. No active pet, so no XP.`, true);
   renderOverlay(true);
   floatOverlay(`+${result.awarded} XP` + (result.leveledUp ? ` · Level ${result.pet.level}!` : ''));
-  if (tab === 'stable') renderMain();
+  if (tab === 'collection') renderMain();
 }
 
 function floatOverlay(text) {
@@ -169,9 +176,9 @@ function floatOverlay(text) {
 function renderNav() {
   const s = api.getState();
   const tabs = [...TABS];
-  if (s.pets.length) tabs.splice(7, 0, ['stable', 'Stable', null]);
+  if (s.pets.length || s.eggs.length || s.items.length) tabs.splice(7, 0, ['collection', 'Collection', null]);
   document.getElementById('nav').innerHTML = `<span class="title">HATED Guild Hall</span>` +
-    tabs.map(([key, label]) => `<button class="tab ${key === 'stable' ? 'stable' : ''} ${key === tab ? 'on' : ''}" data-tab="${key}">${label}</button>`).join('') +
+    tabs.map(([key, label]) => `<button class="tab ${key === 'collection' ? 'stable' : ''} ${key === tab ? 'on' : ''}" data-tab="${key}">${label}</button>`).join('') +
     `<span class="gold">&#x1F4B0; ${s.gold}</span>`;
 }
 
@@ -187,8 +194,7 @@ function renderMain() {
   const main = document.getElementById('main');
   const s = api.getState();
   if (tab === 'shop') {
-    main.innerHTML = `<h1>Shop</h1><p class="muted">Stand-in for the Shop modal. Only the new Pet Eggs section is mocked.</p>
-      <h2>Pet Eggs</h2><div class="shop-grid">${api.getShopItems().map(item => `
+    const card = item => `
         <div class="shop-card">
           <img src="../${esc(item.image_url)}" alt="${esc(item.name)}">
           <div class="shop-card-name">${esc(item.name)}</div>
@@ -196,9 +202,13 @@ function renderMain() {
           <div class="muted" style="font-size:13px; margin-bottom:8px;">&#x1F4B0; ${item.cost}</div>
           ${item.owned ? `<div class="owned">&#10003; Owned</div>` :
             `<button class="btn" data-buy="${esc(item.id)}" ${s.gold < item.cost ? 'disabled' : ''}>${s.gold < item.cost ? 'Not enough gold' : 'Redeem'}</button>`}
-        </div>`).join('')}</div>`;
-  } else if (tab === 'stable') {
-    main.innerHTML = renderStable(s);
+        </div>`;
+    const items = api.getShopItems();
+    main.innerHTML = `<h1>Shop</h1><p class="muted">Stand-in for the Shop modal. Redeem asks to confirm, then celebrates the unlock.</p>
+      <h2>Pet Eggs</h2><div class="shop-grid">${items.filter(i => i.category === 'pet_egg').map(card).join('')}</div>
+      <h2>Name Customizations</h2><div class="shop-grid">${items.filter(i => i.category !== 'pet_egg').map(card).join('')}</div>`;
+  } else if (tab === 'collection') {
+    main.innerHTML = renderCollection(s);
   } else if (tab === 'settings') {
     main.innerHTML = `<h1>Settings</h1><p class="muted">Stand-in page.</p>
       <button class="btn secondary" data-action="set_character_name">Save character name</button>`;
@@ -210,6 +220,7 @@ function renderMain() {
 }
 
 function renderStable(s) {
+  if (!s.pets.length) return '';
   const pets = s.pets;
   const detail = pets.find(p => p.id === openPetId);
   const typeLine = p => `${esc(catalog.monsters[p.monsterKey].name)} · ${esc(p.type)} · ${esc(p.rarity)}`;
@@ -233,7 +244,7 @@ function renderStable(s) {
   const eggs = s.eggs.map(e => `
     <div class="egg-row"><img src="${eggArt(e.eggKey)}" alt=""><div><strong>${esc(catalog.eggs[e.eggKey].name)}</strong>
     <div class="muted" style="font-size:13px;">${e.done} / ${e.total}${e.ready ? ' · Ready to hatch: click it in the corner' : ''}</div></div></div>`).join('');
-  return `<h1>Stable</h1>
+  return `<h2>Pets</h2>
     <div style="display:flex; align-items:center; gap:12px;"><span class="muted">${pets.length} pet${pets.length === 1 ? '' : 's'}</span>
       <span class="view-toggle"><button data-view="list" class="${stableView === 'list' ? 'on' : ''}">List</button><button data-view="bubble" class="${stableView === 'bubble' ? 'on' : ''}">Bubbles</button></span></div>
     <div style="margin-top:12px;">${list}</div>
@@ -256,7 +267,20 @@ function renderStable(s) {
           </div>
         </div>
       </div>` : ''}
-    ${eggs ? `<h2>Unhatched eggs</h2>${eggs}` : ''}`;
+    `;
+}
+
+function renderCollection(s) {
+  const eggs = s.eggs.map(e => `
+    <div class="egg-row"><img src="${eggArt(e.eggKey)}" alt=""><div><strong>${esc(catalog.eggs[e.eggKey].name)}</strong>
+    <div class="muted" style="font-size:13px;">${e.done} / ${e.total}${e.ready ? ' · Ready to hatch: click it in the corner' : ''}</div></div></div>`).join('');
+  const items = s.items.map(i => `
+    <div class="shop-card"><img src="../${esc(i.image_url)}" alt=""><div class="shop-card-name">${esc(i.name)}</div>
+    <div class="muted" style="font-size:12px;">Bought ${new Date(i.boughtAt).toLocaleDateString()}</div></div>`).join('');
+  return `<h1>Collection</h1><p class="muted">Everything you've unlocked. Pets are your Stable.</p>
+    ${renderStable(s)}
+    ${eggs ? `<h2>Eggs</h2>${eggs}` : ''}
+    ${items ? `<h2>Cosmetics</h2><div class="shop-grid">${items}</div>` : ''}`;
 }
 
 /* ---------- corner overlay ---------- */
@@ -322,6 +346,26 @@ async function hatchFromOverlay() {
   renderOverlay(true);
 }
 
+/* ---------- buying ---------- */
+async function buyItem(id) {
+  const item = api.getShopItems().find(i => i.id === id);
+  const egg = catalog.eggs[id];
+  const bought = await ShopFlow.purchase({
+    item: { name: item.name, image: egg ? eggArt(id) : '../' + item.image_url, cost: item.cost },
+    gold: api.getState().gold,
+    buy: async () => {
+      api.purchaseShopItem(id);
+      renderNav();
+      renderMain();
+      renderOverlay();
+    },
+    message: `The ${item.name} has been added to your collection.`,
+    note: egg ? `It's in the corner of your screen. Do ${egg.hatch.distinct_actions} things around the site to hatch it.` : '',
+    actions: [{ label: 'View collection', onClick: () => goTab('collection') }],
+  });
+  if (bought) renderMain();
+}
+
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-open]');
@@ -330,9 +374,7 @@ document.addEventListener('click', e => {
   if (d.tab) goTab(d.tab);
   else if (d.action) doAction(d.action);
   else if (d.game) playMinigame(d.game === 'win');
-  else if (d.buy) {
-    if (attempt(() => api.purchaseShopItem(d.buy))) { toast(`Bought the ${catalog.eggs[d.buy].name}! It's in the corner.`, true); renderNav(); renderMain(); renderOverlay(); }
-  } else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
+  else if (d.buy) buyItem(d.buy); else if (d.view) { stableView = d.view; setPref('stable-view', d.view); renderMain(); }
   else if (d.open) { openPetId = d.open; renderMain(); }
   else if (d.activate) { api.setActivePet(d.activate); renderMain(); renderOverlay(); }
   else if (d.rename) { if (attempt(() => api.renamePet(d.rename, document.getElementById('nick').value))) { renderMain(); renderOverlay(true); } }
@@ -351,7 +393,7 @@ document.getElementById('dev-reset').onclick = () => {
   renderNav(); renderMain(); renderOverlay(true);
 };
 document.getElementById('dev-slow').onchange = e => { EggFx.speed = e.target.checked ? 3 : 1; };
-document.getElementById('dev-sound').onchange = e => { EggFx.sound = e.target.checked; };
+document.getElementById('dev-sound').onchange = e => { EggFx.sound = ShopFlow.sound = e.target.checked; };
 document.getElementById('dev-size').value = String(size);
 document.getElementById('dev-size').onchange = e => { size = +e.target.value; setPref('overlay-size', size); renderOverlay(true); };
 
@@ -359,7 +401,7 @@ PetApiMock.loadCatalog('').then(c => {
   catalog = c;
   let storage = null;
   try { storage = window.localStorage; } catch (e) {}
-  api = PetApiMock.createPetApi(catalog, { storage });
+  api = PetApiMock.createPetApi({ ...catalog, items: SAMPLE_ITEMS }, { storage });
   renderNav();
   renderMain();
   renderOverlay(true);

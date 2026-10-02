@@ -16,7 +16,7 @@
 
      const value = await ShopFlow.dialog({ title, html, buttons: [{ label, value, primary }], onOpen(card) {} });
 
-   ShopFlow.sound = true turns on a short synthesized chime (off by default). */
+   The unlock chime goes through window.Sfx (pets/helpers/sfx.js), if it's loaded. */
 (function (root) {
   const STYLE_ID = 'shop-flow-style';
   const CSS = `
@@ -75,22 +75,7 @@
     document.head.appendChild(style);
   }
 
-  let audio;
-  function chime() {
-    if (!ShopFlow.sound) return;
-    try {
-      audio = audio || new (root.AudioContext || root.webkitAudioContext)();
-      [523, 659, 784, 1047].forEach((freq, i) => {
-        const osc = audio.createOscillator(), amp = audio.createGain(), t = audio.currentTime + i * 0.09;
-        osc.frequency.value = freq;
-        amp.gain.setValueAtTime(0.06, t);
-        amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-        osc.connect(amp).connect(audio.destination);
-        osc.start(t);
-        osc.stop(t + 0.35);
-      });
-    } catch (e) { /* sound is optional */ }
-  }
+  const chime = () => root.Sfx && root.Sfx.play('chime');
 
   function open(html, className = '') {
     ensureStyle();
@@ -215,6 +200,6 @@
     });
   }
 
-  const ShopFlow = { purchase, confirmSpend, celebrate, dialog, sound: false };
+  const ShopFlow = { purchase, confirmSpend, celebrate, dialog };
   root.ShopFlow = ShopFlow;
 })(window);

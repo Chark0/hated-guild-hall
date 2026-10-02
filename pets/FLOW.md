@@ -68,13 +68,12 @@ The site has no sounds today, so this sets the standard. A shared helper (`pets/
 | Level up | The monster's call | Per monster |
 | Easter egg: food thrown across the screen | A short whoosh | Site standard |
 
-- **Per-monster call:** `sounds.call` in monster.json (`src`, optional `volume` and `source`), under 100 KB. The validator checks the file, and `new-pet-monster` asks for it in its art step.
+- **Per-monster call (optional):** `sounds.call` in monster.json (`src`, optional `volume` and `source`), under 100 KB. It's set while making the monster with `new-pet-monster`. A monster without one plays no call. A shared folder of sounds to pick from may come later.
 - **Sourcing:** Wowhead NPC pages list each creature's sounds as `.ogg` files, the same way they expose model renders. It's Blizzard IP, the same caveat as the art.
 
 Open questions:
 - [ ] Pet sounds on or off by default? (Proposed: on, at a quiet volume.)
 - [ ] Site-standard sounds: generated in code, as the sandbox does now (no files), or real audio files, such as WoW UI sounds?
-- [ ] Should every monster need a call, or is it optional with a generic fallback chirp?
 - [ ] For the Baby's call: which Wowhead NPC page is it? I only have its model's display ID (21362).
 
 ## 8. Easter egg: thrown food
@@ -93,3 +92,4 @@ Now and then the active pet "throws" something across the screen. A monster opts
 - **2026-10-01:** Overlay size isn't a member setting for now.
 - **2026-10-02:** Panels open on click only, and hover just wobbles or rocks. A hover-opened panel closed as the mouse moved to its Hatch button, and a quieter hover looks better.
 - **2026-10-02:** All companion sounds sit behind one **Pet sounds** setting that members can turn off.
+- **2026-10-02:** A monster's call is optional and chosen in the `new-pet-monster` skill; no call means no sound.

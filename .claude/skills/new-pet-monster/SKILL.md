@@ -32,11 +32,13 @@ Create `pets/monsters/<key>/assets/` and copy `templates/monster.json` into `pet
 1. Its own likes list, or the shared one in `pets/traits.json`? [own] Each pet gets 2 or 3 likes and 1 dislike from it, so an own list needs at least 4 entries; 7 or 8 works well. Show the shared list for contrast.
 2. Personality comes from the shared weighted list in `traits.json`. Only ask about an own list if the user brings it up. An own list must also total 100%.
 
-## Step 3: Art
+## Step 3: Art, call and throws
 
 Follow **Getting art** in `pets/README.md`. List the monster art already in the repo, then ask:
 1. New art (a Wowhead link or a file), reuse another monster's art as it is, or a recolored copy? [new]
 2. Any states beyond `idle`, such as `happy`, `sleep` or `levelup`? [idle only]
+3. A call sound? It's optional [none]. It plays at hatch, on click and on level-up (FLOW.md §7). The NPC's Wowhead page lists its sounds as `.ogg` links on `wow.zamimg.com/sound-ids/…`; download one into `assets/call.ogg` (under 100 KB) and set `sounds.call`.
+4. Does it throw anything across the screen now and then (the easter egg, FLOW.md §8)? List emoji or images [none]. The Baby throws 🍌 and 🥕.
 
 ## Step 4: Check
 

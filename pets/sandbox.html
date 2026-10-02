@@ -120,12 +120,15 @@
   <button class="btn secondary" id="dev-reset">Reset everything</button>
   <label><input type="checkbox" id="dev-fast"> Fast idle (2–4 s, not 12–20 s)</label>
   <label><input type="checkbox" id="dev-slow"> Slow motion (×3)</label>
-  <label><input type="checkbox" id="dev-sound"> Sound</label>
+  <button class="btn" id="dev-throw">Throw now</button>
+  <div class="muted" id="dev-next-throw" style="margin-top:6px;"></div>
   <label>Overlay size <select id="dev-size"><option>72</option><option selected>96</option><option>120</option></select> <span class="muted">(not a member setting)</span></label>
 </details>
 
 <script src="helpers/generate-pet.js"></script>
 <script src="helpers/pet-api-mock.js"></script>
+<script src="helpers/sfx.js"></script>
+<script src="helpers/throw-schedule.js"></script>
 <script src="helpers/egg-fx.js"></script>
 <script src="helpers/shop-flow.js"></script>
 <script>
@@ -154,6 +157,14 @@ let size = +pref('overlay-size', 96);
 const eggArt = key => `eggs/${key}/${catalog.eggs[key].animations.idle.src}`;
 const petArt = pet => `monsters/${pet.monsterKey}/${catalog.monsters[pet.monsterKey].animations.idle.src}`;
 const eggName = e => catalog.eggs[e.eggKey].name;
+const monsterOf = pet => catalog.monsters[pet.monsterKey];
+// A pet's call plays on click at most once every 3 seconds (FLOW.md §7).
+let lastCallAt = 0;
+function petCall(pet, { fromClick = false } = {}) {
+  if (fromClick && Date.now() - lastCallAt < 3000) return;
+  lastCallAt = Date.now();
+  Sfx.call(monsterOf(pet), `monsters/${pet.monsterKey}/`);
+}
 // At the hidden cap there's no next level, so the hover shows total XP instead of a fraction.
 const xpBar = p => `<div class="xpbar" data-xp="${p.levelXpNeeded ? `${p.levelXp} / ${p.levelXpNeeded} XP` : `${p.totalXp} XP`}"><i style="width:${Math.round(p.levelProgress * 100)}%"></i></div>`;
 
@@ -167,7 +178,7 @@ function toast(message, ok = false) {
 function attempt(fn) {
   try { return fn(); } catch (e) { toast(e.message); return null; }
 }
-function refresh() { renderNav(); renderMain(); renderOverlay(); }
+function refresh() { renderNav(); renderMain(); renderOverlay(); if (typeof showNextThrow === 'function' && api) showNextThrow(); }
 
 /* ---------- site events ---------- */
 function doAction(key) {
@@ -187,6 +198,7 @@ function playMinigame(won) {
   if (!result.pet) return toast(result.reason === 'egg' ? 'Minigame done. Your active companion is an egg, and eggs don\'t earn XP.' : 'Minigame done. No active pet, so no XP.', true);
   renderOverlay(true);
   floatOverlay(`+${result.awarded} XP` + (result.leveledUp ? ` · Level ${result.pet.level}!` : ''));
+  if (result.leveledUp) petCall(result.pet);
   if (tab === 'collection') renderMain();
 }
 
@@ -300,6 +312,8 @@ function renderCollection(s) {
       <select data-setting="corner">${Object.entries(CORNER_LABELS).map(([k, l]) => `<option value="${k}" ${k === s.prefs.corner ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span>Show on every page</span>
       <label><input type="checkbox" data-setting="visible" ${s.prefs.visible ? 'checked' : ''}> <span class="muted">Hidden companions stay active; their progress shows here.</span></label>
+      <span>Pet sounds</span>
+      <label><input type="checkbox" data-setting="sounds" ${s.prefs.sounds ? 'checked' : ''}> <span class="muted">Chimes, hatch sounds, pet calls and the occasional whoosh.</span></label>
       <span>New companions</span>
       <label><input type="checkbox" data-setting="autoActivate" ${s.prefs.autoActivate ? 'checked' : ''}> ${ALWAYS_LABEL}</label>
     </div>
@@ -400,7 +414,8 @@ function renderOverlay(force = false) {
   slot.onclick = e => {
     e.stopPropagation();
     box.classList.toggle('pinned');
-    if (overlay.fx) overlay.fx.wobble(); else EggFx.rock(slot.querySelector('img'));
+    if (overlay.fx) overlay.fx.wobble();
+    else { EggFx.rock(slot.querySelector('img')); petCall(pet, { fromClick: true }); }
   };
   renderPanel();
 }
@@ -440,6 +455,7 @@ async function hatch(egg) {
   box.classList.remove('pinned');
   const from = document.getElementById('companion');
   const show = await EggFx.hatchAtCenter({ fromEl: from, eggSrc: eggArt(egg.eggKey), petSrc: petArt(pet) });
+  petCall(pet);
   box.innerHTML = '';
   await ShopFlow.celebrate({
     item: { name: pet.nickname, image: petArt(pet) },
@@ -451,6 +467,54 @@ async function hatch(egg) {
   refresh();
   renderOverlay(true);
 }
+
+/* ---------- 8. easter egg: thrown food (FLOW.md §8) ---------- */
+let throwTimer = null, nextPlanned = null;
+// Each member gets their own schedule; on the real site the salt would come from their user id.
+const throwSalt = () => { let v = +pref('throw-salt', NaN); if (!v) { v = 1 + Math.floor(Math.random() * 1e9); setPref('throw-salt', v); } return v; };
+
+function activeThrower() {
+  const s = api.getState();
+  const pet = s.activeKind === 'pet' && s.pets.find(p => p.id === s.activeId);
+  return pet && monsterOf(pet).throws && s.prefs.visible ? pet : null;
+}
+
+// force: the sandbox's "Throw now" button, which ignores the schedule and the visible-tab rule.
+function throwFood(force = false) {
+  const pet = activeThrower();
+  const img = document.querySelector('.pet-ov img');
+  if (!pet || !img || hatching || (!force && document.visibilityState !== 'visible')) {
+    if (force) toast('Throws need an active pet with "throws" in its monster.json, shown in the corner.');
+    return false;
+  }
+  const throws = monsterOf(pet).throws;
+  const item = throws[Math.floor(Math.random() * throws.length)];
+  EggFx.rock(img);
+  setTimeout(() => EggFx.throwItem({ fromEl: img, item: item.src ? { src: `monsters/${pet.monsterKey}/${item.src}` } : item }), 250 * EggFx.speed);
+  return true;
+}
+
+function scheduleThrow() {
+  clearTimeout(throwTimer);
+  const last = pref('throw-last', null);
+  nextPlanned = ThrowSchedule.nextThrow(Date.now(), { lastQuarter: last === null ? null : +last, salt: throwSalt() });
+  showNextThrow();
+  if (!nextPlanned) return;
+  throwTimer = setTimeout(() => {
+    // The quarter counts as used only if a throw actually happened.
+    if (throwFood()) setPref('throw-last', nextPlanned.quarter);
+    scheduleThrow();
+  }, Math.max(0, nextPlanned.at - Date.now()));
+}
+
+function showNextThrow() {
+  const el = document.getElementById('dev-next-throw');
+  if (!nextPlanned) { el.textContent = ''; return; }
+  const mins = Math.max(0, Math.round((nextPlanned.at - Date.now()) / 60000));
+  el.textContent = `Next scheduled throw: ${new Date(nextPlanned.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} (in ${mins} min)` +
+    (activeThrower() ? '' : ', but only with an active pet that throws');
+}
+setInterval(showNextThrow, 30000);
 
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
@@ -472,6 +536,7 @@ document.addEventListener('change', e => {
   if (!k) return;
   if (k === 'active') api.setActive(e.target.value);
   else api.setPrefs({ [k]: k === 'corner' ? e.target.value : e.target.checked });
+  Sfx.enabled = api.getState().prefs.sounds;
   renderMain();
   renderOverlay();
 });
@@ -491,7 +556,7 @@ const setFast = on => { EggFx.idleRange = on ? [2000, 4000] : [12000, 20000]; se
 document.getElementById('dev-fast').checked = pref('fast-idle', '0') === '1';
 document.getElementById('dev-fast').onchange = e => setFast(e.target.checked);
 document.getElementById('dev-slow').onchange = e => { EggFx.speed = e.target.checked ? 3 : 1; };
-document.getElementById('dev-sound').onchange = e => { EggFx.sound = ShopFlow.sound = e.target.checked; };
+document.getElementById('dev-throw').onclick = () => throwFood(true);
 document.getElementById('dev-size').value = String(size);
 document.getElementById('dev-size').onchange = e => { size = +e.target.value; setPref('overlay-size', size); renderOverlay(true); };
 
@@ -501,8 +566,10 @@ PetApiMock.loadCatalog('').then(c => {
   try { storage = window.localStorage; } catch (e) {}
   api = PetApiMock.createPetApi({ ...catalog, items: SAMPLE_ITEMS }, { storage });
   if (pref('fast-idle', '0') === '1') EggFx.idleRange = [2000, 4000];
+  Sfx.enabled = api.getState().prefs.sounds;
   refresh();
   renderOverlay(true);
+  scheduleThrow();
 }).catch(e => {
   console.error(e);
   document.getElementById('main').innerHTML = `<h1>Couldn't load the pets</h1><p class="muted">${esc(e.message)}</p>

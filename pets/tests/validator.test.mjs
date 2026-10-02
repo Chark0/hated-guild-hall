@@ -137,3 +137,23 @@ test('catches borrowed art that is not there', () => {
 test('catches art that points outside the pets folder', () => {
   expectError(check(egg => { egg.animations.idle.src = '../../../index.html'; }), 'points outside the pets folder');
 });
+
+test('accepts optional throws and a call sound', () => {
+  const errors = check((egg, m) => {
+    m['test-whelp'].throws = [{ emoji: '🍌' }, { src: 'assets/idle.png' }];
+    m['test-whelp'].sounds = { call: { src: 'assets/idle.png', volume: 0.5 } };
+  });
+  assert.deepEqual(errors, []);
+});
+
+const brokenExtras = [
+  ['an empty throws list', m => { m.throws = []; }, '"throws" must be a non-empty list'],
+  ['a throw with both emoji and src', m => { m.throws = [{ emoji: '🍌', src: 'assets/idle.png' }]; }, 'needs exactly one of "emoji" or "src"'],
+  ['a throw image that is not there', m => { m.throws = [{ src: 'assets/carrot.webp' }]; }, 'file assets/carrot.webp not found'],
+  ['sounds with no call', m => { m.sounds = {}; }, '"sounds" needs a "call"'],
+  ['a call sound file that is not there', m => { m.sounds = { call: { src: 'assets/call.ogg' } }; }, 'call sound assets/call.ogg not found'],
+  ['a call volume above 1', m => { m.sounds = { call: { src: 'assets/idle.png', volume: 2 } }; }, '"volume" must be between 0 and 1'],
+];
+for (const [what, breakIt, fragment] of brokenExtras) {
+  test(`catches ${what}`, () => expectError(check((egg, m) => breakIt(m['test-whelp'])), fragment));
+}

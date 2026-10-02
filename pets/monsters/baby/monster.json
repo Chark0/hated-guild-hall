@@ -20,5 +20,13 @@
       "src": "assets/idle.webp",
       "source": "https://wow.zamimg.com/modelviewer/live/webthumbs/npc/114/21362.webp (model 21362 thumbnail)"
     }
-  }
+  },
+  "throws": [
+    {
+      "emoji": "🍌"
+    },
+    {
+      "emoji": "🥕"
+    }
+  ]
 }

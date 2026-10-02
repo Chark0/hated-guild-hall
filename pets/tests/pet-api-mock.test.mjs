@@ -167,7 +167,7 @@ test('state saved before items existed still loads', () => {
   assert.deepEqual(api.getState().items, []);
   assert.equal(api.getState().gold, 50);
   assert.equal(api.getState().activeId, 'pet-7'); // the old activePetId carries over
-  assert.deepEqual(api.getState().prefs, { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false });
+  assert.deepEqual(api.getState().prefs, { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false, sounds: true });
 });
 
 /* ---------- the active companion (pets/FLOW.md) ---------- */
@@ -234,8 +234,9 @@ test('only your own eggs and pets can be made active', () => {
 
 test('companion settings are validated', () => {
   const api = createPetApi(catalog);
-  assert.deepEqual(api.setPrefs({ corner: 'top-left', visible: false }), { corner: 'top-left', visible: false, autoActivate: false, setupDone: false });
+  assert.deepEqual(api.setPrefs({ corner: 'top-left', visible: false }), { corner: 'top-left', visible: false, autoActivate: false, setupDone: false, sounds: true });
   assert.throws(() => api.setPrefs({ corner: 'middle' }), /Corner must be one of/);
   assert.throws(() => api.setPrefs({ visible: 'no' }), /"visible" must be true or false/);
+  assert.equal(api.setPrefs({ sounds: false }).sounds, false); // Pet sounds can be turned off
   assert.equal(api.getState().prefs.corner, 'top-left'); // a refused change leaves the old settings
 });

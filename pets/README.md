@@ -17,6 +17,8 @@ pets/
     sprite.js            draws an animation entry (image, GIF or sprite strip)
     egg-fx.js            site-standard egg animations: check-off wobble, ready loop, hatch
     shop-flow.js         site-standard Shop purchase: confirm the spend, then the unlock celebration
+    sfx.js               every companion sound, behind the Pet sounds setting
+    throw-schedule.js    when the thrown-food easter egg fires (at most once per quarter-hour)
     pet-api-mock.js      in-browser stand-in for the pet RPCs; the spec for the real ones
     validate-egg.mjs     checks an egg and its monsters, and writes its shop SQL
     make-shop-art.py     builds an egg's Shop card banner from its idle art (needs Pillow)
@@ -72,6 +74,8 @@ The traits are recomputed from the seed, so editing `traits.json` changes existi
 | `description` | yes | One line of flavor text. |
 | `animations.idle` | yes | The pet's default loop. |
 | `animations.<state>` | no | Other states, for example `happy`, `sleep` or `levelup`. |
+| `throws` | no | Easter egg (FLOW.md §8): what the pet throws across the screen, as `[{ "emoji": "🍌" }, { "src": "assets/carrot.webp" }]`. |
+| `sounds.call` | no | The monster's call (FLOW.md §7): `{ "src": "assets/call.ogg", "volume": 0.6, "source": "…" }`, under 100 KB. |
 | `traits.personality`, `traits.likes` | no | Replace the shared lists in `traits.json` for this monster only. Same format: `personality` is `[{ "name": "Brave", "chance": 6 }, …]` totalling 100, `likes` is a plain list of at least 4; each pet gets 2 or 3 likes and 1 dislike from it. |
 
 ## Animations

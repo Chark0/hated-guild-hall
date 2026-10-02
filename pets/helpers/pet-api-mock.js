@@ -20,7 +20,7 @@
   const NICKNAME_MAX = 24;
   const START_GOLD = 2000;
   const CORNERS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'];
-  const DEFAULT_PREFS = { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false };
+  const DEFAULT_PREFS = { corner: 'bottom-right', visible: true, autoActivate: false, setupDone: false, sounds: true };
 
   // catalog: { eggs: {key: egg.json}, monsters: {key: monster.json}, actions: hatch-actions.json, xp: xp.json,
   //            items?: [{ id, name, description, cost, category, image_url }] } (other Shop items, for the sandbox)
@@ -197,12 +197,13 @@
       },
 
       // corner: where the overlay sits; visible: false hides it (the companion stays active);
-      // autoActivate: new eggs become active without asking; setupDone: the first-time setup was shown.
+      // autoActivate: new eggs become active without asking; setupDone: the first-time setup was shown;
+      // sounds: the Pet sounds setting.
       setPrefs(changes) {
         const next = { ...state.prefs, ...changes };
         if (!CORNERS.includes(next.corner)) fail(`Corner must be one of ${CORNERS.join(', ')}.`);
-        for (const k of ['visible', 'autoActivate', 'setupDone']) if (typeof next[k] !== 'boolean') fail(`"${k}" must be true or false.`);
-        state.prefs = { corner: next.corner, visible: next.visible, autoActivate: next.autoActivate, setupDone: next.setupDone };
+        for (const k of ['visible', 'autoActivate', 'setupDone', 'sounds']) if (typeof next[k] !== 'boolean') fail(`"${k}" must be true or false.`);
+        state.prefs = { corner: next.corner, visible: next.visible, autoActivate: next.autoActivate, setupDone: next.setupDone, sounds: next.sounds };
         save();
         return clone(state.prefs);
       },

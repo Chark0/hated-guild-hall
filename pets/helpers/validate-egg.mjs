@@ -13,6 +13,7 @@ const Pets = createRequire(import.meta.url)('./generate-pet.js');
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const KEY_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const BIG_ASSET_BYTES = 500 * 1024; // the overlay sits on every page, so keep its art light
+const BIG_SOUND_BYTES = 100 * 1024;
 // Shop cards show their image 80px tall and 150–260px wide, cropped to fill (object-fit: cover).
 export const SHOP_IMAGE = { minWidth: 360, minRatio: 2.5, maxRatio: 3.5 };
 
@@ -82,6 +83,27 @@ export function validateEgg(key, root = PETS) {
     }
   }
 
+  // Optional: the easter egg's throws (pets/FLOW.md §8) and the monster's call (§7).
+  function checkExtras(owner, folder, m) {
+    const inside = file => { const r = relative(root, file); return !r.startsWith('..') && !isAbsolute(r); };
+    if (m.throws !== undefined) {
+      if (!Array.isArray(m.throws) || !m.throws.length) fail(`${owner}: "throws" must be a non-empty list`);
+      else m.throws.forEach((t, i) => {
+        const where = `${owner} throws[${i}]`;
+        if (!!t?.emoji === !!t?.src) return fail(`${where}: needs exactly one of "emoji" or "src"`);
+        if (t.src && (!inside(join(folder, t.src)) || !existsSync(join(folder, t.src)))) fail(`${where}: file ${t.src} not found`);
+      });
+    }
+    const c = m.sounds?.call;
+    if (m.sounds !== undefined && !c) fail(`${owner}: "sounds" needs a "call"`);
+    if (c) {
+      const file = join(folder, c.src || '');
+      if (!c.src || !inside(file) || !existsSync(file)) fail(`${owner}: call sound ${c.src || '(no src)'} not found`);
+      else if (statSync(file).size > BIG_SOUND_BYTES) fail(`${owner}: call sound is ${Math.round(statSync(file).size / 1024)} KB; keep it under 100 KB`);
+      if (c.volume !== undefined && !(c.volume > 0 && c.volume <= 1)) fail(`${owner}: call "volume" must be between 0 and 1`);
+    }
+  }
+
   function checkMonster(mkey) {
     const folder = join(root, 'monsters', mkey);
     const m = readJson(join(folder, 'monster.json'));
@@ -92,6 +114,7 @@ export function validateEgg(key, root = PETS) {
     if (!RARITIES.includes(m.rarity)) fail(`${owner}: "rarity" must be one of ${RARITIES.join(', ')}`);
     checkAnimations(owner, folder, m.animations, ['idle']);
     checkTraits(owner, m.traits || {});
+    checkExtras(owner, folder, m);
     return m;
   }
 

@@ -8,8 +8,9 @@
      EggFx.rock(petImg);             // pets: a small tilt clockwise, then counter-clockwise
      const hatch = await EggFx.hatchAtCenter({ fromEl, eggSrc, petSrc });   // ends showing the pet
      hatch.close();                  // after the congratulations popup
+     EggFx.throwItem({ fromEl, item: { emoji: '🍌' } });   // easter egg: fly something across the screen
      EggFx.speed = 3;                // slow motion for tuning (1 = normal)
-     EggFx.sound = true;             // short synthesized ticks; off by default
+   Sounds go through window.Sfx (helpers/sfx.js), if it's loaded.
 */
 (function (root) {
   const STYLE_ID = 'egg-fx-style';
@@ -87,23 +88,7 @@
   const el = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
   const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-  // Tiny synthesized sounds, so no audio files are needed. Silent unless EggFx.sound is on.
-  let audio;
-  function tone(freq, ms, { type = 'sine', gain = 0.08, slideTo } = {}) {
-    if (!EggFx.sound) return;
-    try {
-      audio = audio || new (root.AudioContext || root.webkitAudioContext)();
-      const osc = audio.createOscillator(), amp = audio.createGain(), now = audio.currentTime, dur = ms / 1000;
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-      amp.gain.setValueAtTime(gain, now);
-      amp.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(amp).connect(audio.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch (e) { /* audio is optional */ }
-  }
+  const sound = name => root.Sfx && root.Sfx.play(name);
 
   // Calls fn once every min-max ms (EggFx.idleRange by default), at random. Returns a stop function.
   function every(fn, [min, max] = EggFx.idleRange) {
@@ -139,7 +124,7 @@
       f.textContent = `${done} / ${total}`;
       stage.appendChild(f);
       setTimeout(() => f.remove(), 1200 * EggFx.speed);
-      tone(done >= total ? 1320 : 1760, 70, { gain: 0.06 });
+      sound('tick');
     }
 
     function setAlert(on) {
@@ -185,7 +170,7 @@
       // 2. Two wobbles, then the crack.
       for (let i = 0; i < 2; i++) {
         restart(egg, 'wobble');
-        tone(260 + i * 80, 60, { type: 'square', gain: 0.03 });
+        sound('wobble');
         await wait(800);
       }
       const line = CRACK.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
@@ -196,15 +181,13 @@
         <path class="branch" pathLength="1" d="M88 44 L92 37"/></svg>`);
       cracks.style.webkitMaskImage = cracks.style.maskImage = `url("${eggSrc}")`;
       egg.appendChild(cracks);
-      tone(900, 120, { type: 'triangle', gain: 0.05, slideTo: 300 });
+      sound('crack');
       await wait(700);
     }
 
     // 3. White flash; the egg becomes the pet under it.
     flash.classList.add('on');
-    tone(523, 140, { gain: 0.06 });
-    setTimeout(() => tone(784, 160, { gain: 0.06 }), 110 * EggFx.speed);
-    setTimeout(() => tone(1047, 260, { gain: 0.06 }), 220 * EggFx.speed);
+    sound('fanfare');
     await wait(350);
     egg.remove();
     pet.classList.add('shown');
@@ -222,6 +205,36 @@
     };
   }
 
-  const EggFx = { create, every, rock, hatchAtCenter, speed: 1, sound: false, idleRange: [12000, 20000] };
+  // Flies an item ({ emoji } or { src }) from fromEl across the screen in a spinning arc, toward the far side.
+  function throwItem({ fromEl, item, size = 40 }) {
+    const from = fromEl.getBoundingClientRect();
+    const x0 = from.left + from.width / 2, y0 = from.top + from.height / 3;
+    const goLeft = x0 > root.innerWidth / 2;
+    const x1 = goLeft ? -size * 2 : root.innerWidth + size * 2;
+    const y1 = root.innerHeight * (0.25 + Math.random() * 0.4);
+    const peak = Math.min(y0, y1) - root.innerHeight * (0.15 + Math.random() * 0.15);
+    const node = document.createElement('div');
+    node.setAttribute('aria-hidden', 'true');
+    node.style.cssText = `position:fixed; left:0; top:0; z-index:800; pointer-events:none; width:${size}px; height:${size}px;
+      display:flex; align-items:center; justify-content:center; font-size:${size * 0.9}px; line-height:1;`;
+    if (item.src) node.innerHTML = `<img src="${item.src}" alt="" style="width:100%; height:100%; object-fit:contain;">`;
+    else node.textContent = item.emoji;
+    document.body.appendChild(node);
+    // Sample the arc (a quadratic curve) so the motion stays smooth in any browser.
+    const frames = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12, mx = (x0 + x1) / 2;
+      const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x1;
+      const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * peak + t * t * y1;
+      frames.push({ transform: `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${(goLeft ? -1 : 1) * t * 900}deg)` });
+    }
+    sound('whoosh');
+    const reduce = reducedMotion();
+    const anim = node.animate(reduce ? [frames[6], frames[6]] : frames, { duration: (reduce ? 800 : 1500) * EggFx.speed, easing: 'linear' });
+    if (reduce) node.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 800 * EggFx.speed });
+    return anim.finished.then(() => node.remove(), () => node.remove());
+  }
+
+  const EggFx = { create, every, rock, hatchAtCenter, throwItem, speed: 1, idleRange: [12000, 20000] };
   root.EggFx = EggFx;
 })(window);

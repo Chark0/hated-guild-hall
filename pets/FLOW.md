@@ -85,6 +85,22 @@ Now and then the active pet "throws" something across the screen. A monster opts
 - **Remembered across pages:** the last quarter with a throw is saved in the browser, so a page reload can't cause a second throw in the same quarter.
 - **Only when it makes sense:** the active companion is a pet with `throws`, the overlay is shown, and the browser tab is visible.
 
+## 9. Rare art variants (proposed, for review)
+
+A hatched pet has a small chance, about 1%, of a rare look: the same monster with different art.
+
+- **What changes:** only the art. Name, type, rarity, traits, likes and call stay the same, as does the default nickname.
+- **Defined per monster:** `variants` in monster.json, such as `[{ "key": "golden", "label": "Golden", "chance": 1, "animations": { "idle": { "src": "assets/golden.webp" } } }]`. Chances are percentages, and whatever's left (99%) is the normal look. So the rate is the same whichever egg hatches the monster.
+- **Rolled at hatch,** after the monster, by `hatch_pet`. It's stored on the pet (`pets.variant`, empty for normal), so it can't be re-rolled.
+- **Seen:** the hatch reveals the variant art with a gold sparkle burst. A small "✦ Golden" tag shows on the pet in the corner panel and in the Collection.
+- **Making the art:** usually a recolor with `helpers/make-art-variant.py` (the Baby in gold, say). Another Wowhead model of the same creature also works.
+- **Checks:** the validator checks each variant's files and that the chances stay under 100%. A test checks that about 1% of hatches roll it.
+
+Open questions:
+- [ ] Name for these: "variant", "rare look", or "shiny"?
+- [ ] Is a tag enough to show it, or should the pet also have a permanent subtle sparkle in the corner?
+- [ ] For the Baby: a gold recolor as its first variant?
+
 ## Decisions
 
 - **2026-10-01:** One "Always make new companions active" setting. It skips the activate prompt, which otherwise appears for every new egg.

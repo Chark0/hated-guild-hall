@@ -2,7 +2,7 @@
 
 Everything for the pet companion lives here: one folder per egg, one folder per monster, and the shared helpers.
 The member-facing flow (buy, set up, hatch, active companion) is in [FLOW.md](FLOW.md).
-To add an egg, use the `new-pet-egg` skill (`.claude/skills/new-pet-egg/SKILL.md`). It walks through every step below.
+To add an egg, use the `new-pet-egg` skill; to add a monster, use `new-pet-monster` (both in `.claude/skills/`). The egg skill hands off to the monster skill when an egg needs a new monster.
 
 ```
 pets/
@@ -107,6 +107,18 @@ It follows [FLOW.md](FLOW.md): buy an egg (confirm, celebrate, make it active, f
 Two sample name customizations show the purchase flow works for any Shop item. Win or lose minigames to give XP to the active pet.
 The Sandbox controls panel has extra gold, "Do every action", fast idle wobbles (2–4 s instead of 12–20 s), slow motion, sound, overlay size and a reset.
 Each method in the mock applies the rules its real RPC must enforce, and `tests/pet-api-mock.test.mjs` pins those rules down.
+
+## Getting art
+
+Both skills (`new-pet-egg`, `new-pet-monster`) follow this.
+
+- **Three sources:** new art, reuse another egg's or monster's file as it is (point `src` at it, such as `../curious-egg/assets/idle.webp`; don't copy it), or a recolored copy made with `helpers/make-art-variant.py`. For the copy, render the options with `--sheet`, let the user pick a hue, then write it with `--hue` (fine-tune with `--sat`, `--bright` or `--tint`).
+- **Wowhead:** an NPC page (`wowhead.com/npc=<id>/<name>`) has no image link, but its HTML contains `displayId = <n>`. The still render is at `https://wow.zamimg.com/modelviewer/live/webthumbs/npc/<n & 255>/<n>.webp`, so display 80256 → `…/npc/128/80256.webp`. It's 300×300 with a transparent background, and the model may run off the edges. Prefer `.webp` (the `.png` is about 10 times larger). Crop to the non-transparent area, square it and save it as `idle.webp`.
+- **Pasted images aren't saved to disk.** Ask for a Wowhead link or a file path instead.
+- Save files in the right `assets/` folder, named after their state. Never hotlink.
+- Check each image with the Read tool: transparent background, and for a strip, the frame count matches the width.
+- Record where each file came from in its entry's `"source"` (a URL, "recolored from curious-egg, --hue 90", or "drawn by <name>").
+- A single still is fine for now; motion comes from the site-standard wobble and rock.
 
 ## Checking an egg
 

@@ -497,8 +497,10 @@ PetApiMock.loadCatalog('').then(c => {
   refresh();
   renderOverlay(true);
 }).catch(e => {
+  console.error(e);
   document.getElementById('main').innerHTML = `<h1>Couldn't load the pets</h1><p class="muted">${esc(e.message)}</p>
-    <p class="muted">Serve the repo over HTTP from its root (python -m http.server 8080) and open /pets/sandbox.html.</p>`;
+    <p class="muted">If you just pulled or edited code, your browser may be mixing old and new scripts: hard refresh with Ctrl+Shift+R.
+    To avoid that, serve the repo with <code>python pets/serve.py</code>, which turns caching off, then open /pets/sandbox.html.</p>`;
 });
 </script>
 </body>

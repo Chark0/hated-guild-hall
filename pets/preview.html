@@ -131,7 +131,7 @@ async function render() {
 
 render().catch(e => {
   app.innerHTML = `<h1>Pet Egg Preview</h1><p class="error">${esc(e.message)}</p>
-    <p class="muted">Serve the repo over HTTP (for example <code>python -m http.server 8080</code> from the repo root), then run <code>node pets/helpers/validate-egg.mjs &lt;egg-key&gt;</code> to find the problem.</p>`;
+    <p class="muted">Serve the repo over HTTP (for example <code>python pets/serve.py</code> from the repo root), then run <code>node pets/helpers/validate-egg.mjs &lt;egg-key&gt;</code> to find the problem.</p>`;
 });
 </script>
 </body>

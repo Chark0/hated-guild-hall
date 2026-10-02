@@ -99,7 +99,7 @@ The real backend (the `pets` and `site_actions` tables, and RPCs such as `hatch_
 Until then, `pets/sandbox.html` runs the whole pet flow against `helpers/pet-api-mock.js`, saving state in your browser only:
 
 ```
-python -m http.server 8080        # from the repo root
+python pets/serve.py        # from the repo root
 # open http://localhost:8080/pets/sandbox.html
 ```
 
@@ -126,6 +126,6 @@ Both skills (`new-pet-egg`, `new-pet-monster`) follow this.
 node --test "pets/tests/*.test.mjs"                   # every egg and monster fully built, plus helper tests
 node pets/helpers/validate-egg.mjs <egg-key>          # check one egg's files and print the roll odds
 node pets/helpers/validate-egg.mjs <egg-key> --sql    # also write eggs/<egg-key>/shop_item.sql
-python -m http.server 8080                            # from the repo root, then open
+python pets/serve.py                            # from the repo root, then open
                                                       # http://localhost:8080/pets/preview.html?egg=<egg-key>
 ```

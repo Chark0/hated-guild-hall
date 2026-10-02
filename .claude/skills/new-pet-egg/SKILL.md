@@ -65,7 +65,7 @@ Show the curve from the most recent egg; the first egg used `[60, 100, 140, 180,
 
 1. Run `node pets/helpers/validate-egg.mjs <egg-key>`, fix every error, and show the user any warnings. It's fine to run this after any earlier round to show what's still missing.
 2. Show the odds table it prints, set % against rolled %.
-3. Start `python -m http.server 8080` from the repo root in the background, and give the user `http://localhost:8080/pets/preview.html?egg=<egg-key>`. Ask them to check the Shop card at both widths, that the animations play correctly, and that the sample pets look right.
+3. Start `python pets/serve.py` from the repo root in the background, and give the user `http://localhost:8080/pets/preview.html?egg=<egg-key>`. Ask them to check the Shop card at both widths, that the animations play correctly, and that the sample pets look right.
 4. Then point them to `http://localhost:8080/pets/sandbox.html` to try the egg end to end in mock mode: buy it, tick off its actions, watch the wobble and the hatch, and see the pet in the Collection. "Reset everything" in the Sandbox controls starts over.
 
 ## Step 7: Shop SQL and commit

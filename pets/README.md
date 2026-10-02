@@ -1,6 +1,7 @@
 # Pets
 
 Everything for the pet companion lives here: one folder per egg, one folder per monster, and the shared helpers.
+The member-facing flow (buy, set up, hatch, active companion) is in [FLOW.md](FLOW.md).
 To add an egg, use the `new-pet-egg` skill (`.claude/skills/new-pet-egg/SKILL.md`). It walks through every step below.
 
 ```
@@ -83,6 +84,14 @@ Each animation entry is `{ "src": "assets/idle.png", "frames": 4, "fps": 6, "fra
 - File names describe the state: `idle.png`, `ready.png`, `hatch.png`, `happy.png`. WebP is preferred for stills; it's much smaller.
 - Optional `"source"` on an entry records where the art came from, such as a Wowhead page.
 - `src` may point into another egg's or monster's folder (`../curious-egg/assets/idle.webp`) to reuse art without copying it. The tests fail if that file goes away.
+
+## Roadmap
+
+1. [x] **Review the flow:** settle the open questions in [FLOW.md](FLOW.md).
+2. [ ] **Build it in mock mode:** `sandbox.html` and `helpers/pet-api-mock.js` follow FLOW.md, with a test for every rule.
+3. [ ] **Backend handoff:** `BACKEND.md` for whoever has Supabase access, written from the finished mock (its methods and tests are the spec). It covers the tables and columns, row-level security, each RPC's inputs, rules and error reasons, and how they fit the existing `purchase_shop_item`. It comes with a draft SQL migration and the eggs' `shop_item.sql`.
+4. [ ] **Wire into the site:** `index.html` calls a real API module with the same methods as the mock. This can run alongside step 3 against the mock, and switches over when the backend lands.
+5. [ ] **Launch:** the backend is applied, the eggs' `shop_item.sql` is run, and the full flow is checked on the live site.
 
 ## Mock mode
 
